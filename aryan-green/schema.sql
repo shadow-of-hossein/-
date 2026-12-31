@@ -122,3 +122,8 @@ begin
     if not exists (select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='orders') then alter publication supabase_realtime add table public.orders; end if;
   end if;
 end $$;
+
+-- Private records must not be readable through the public API.
+revoke all privileges on table public.orders, public.site_admins from anon, public;
+grant select, update on public.site_admins to authenticated;
+grant select, insert, update on public.orders to authenticated;
