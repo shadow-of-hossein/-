@@ -1,0 +1,17 @@
+name: Online Engine CI
+on:
+  push:
+    branches: [online-engine-v0.1]
+    paths: ["online-engine/**"]
+  pull_request:
+    paths: ["online-engine/**"]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
+        working-directory: online-engine
