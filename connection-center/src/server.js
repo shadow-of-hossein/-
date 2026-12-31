@@ -1,25 +1,56 @@
-import { createServer } from 'node:http';
-import { readFile } from 'node:fs/promises';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { createServer } from "node:http";
+import { readFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+import { extname, resolve, sep } from "node:path";
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8' };
-const server = createServer(async (req, res) => {
+const webRoot = resolve(fileURLToPath(new URL("../web/", import.meta.url)));
+const port = Number(process.env.PORT || 4173);
+const contentTypes = {
+  ".html": "text/html; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".svg": "image/svg+xml",
+  ".png": "image/png",
+};
+
+const server = createServer(async (request, response) => {
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    response.writeHead(405, { "content-type": "text/plain; charset=utf-8", allow: "GET, HEAD" });
+    response.end("Method not allowed");
+    return;
+  }
+
+  let pathname;
   try {
-    const url = new URL(req.url ?? '/', 'http://localhost');
-    const requested = decodeURIComponent(url.pathname === '/' ? '/web/index.html' : url.pathname);
-    const target = path.resolve(root, `.${requested}`);
-    if (!target.startsWith(root + path.sep)) {
-      res.writeHead(403).end('Forbidden');
-      return;
-    }
-    const content = await readFile(target);
-    res.writeHead(200, { 'content-type': types[path.extname(target)] ?? 'application/octet-stream', 'x-content-type-options': 'nosniff' });
-    res.end(content);
+    pathname = decodeURIComponent(new URL(request.url || "/", "http://localhost").pathname);
   } catch {
-    res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' }).end('Not found');
+    response.writeHead(400);
+    response.end("Bad request");
+    return;
+  }
+
+  const relativePath = pathname === "/" ? "index.html" : pathname.replace(/^\/+/, "");
+  const filePath = resolve(webRoot, relativePath);
+  if (filePath !== webRoot && !filePath.startsWith(webRoot + sep)) {
+    response.writeHead(403);
+    response.end("Forbidden");
+    return;
+  }
+
+  try {
+    const body = await readFile(filePath);
+    response.writeHead(200, {
+      "content-type": contentTypes[extname(filePath)] || "application/octet-stream",
+      "cache-control": "no-store",
+      "x-content-type-options": "nosniff",
+    });
+    response.end(request.method === "HEAD" ? undefined : body);
+  } catch {
+    response.writeHead(404, { "content-type": "text/plain; charset=utf-8" });
+    response.end("Not found");
   }
 });
-const port = Number(process.env.PORT ?? 4173);
-server.listen(port, () => console.log(`Connection Center demo: http://localhost:${port}`));
+
+server.listen(port, "0.0.0.0", () => {
+  console.log(`Connection Center gateway available on port ${port}`);
+});

@@ -3,87 +3,59 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0c1018">
-  <meta name="description" content="پنل ساخت و مدیریت ارتباط‌های مستقل پروژه‌ها">
-  <title>مرکز ارتباطات | Hossein</title>
+  <meta name="theme-color" content="#10151d">
+  <meta name="description" content="ورود امن به مرکز ارتباطات با حساب Floot">
+  <title>مرکز ارتباطات | ورود</title>
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
   <main class="shell">
-    <header class="topbar">
-      <div class="brand"><div class="brand-mark">◈</div><div><span class="eyebrow">HOSSEIN • CONTROL CENTER</span><h1>مرکز ارتباطات</h1></div></div>
-      <span class="demo-pill">مدیریت API</span>
+    <header class="brand">
+      <div class="brand-mark" aria-hidden="true">◈</div>
+      <div>
+        <span class="eyebrow">HOSSEIN • CONNECTION CENTER</span>
+        <h1>مرکز ارتباطات</h1>
+      </div>
     </header>
 
-    <section id="home" class="view">
-      <section class="api-connect-panel">
-        <div class="api-connect-heading"><div><span class="eyebrow">CENTRAL API</span><h2>اتصال به بک‌اند مرکزی</h2><p>برای ساخت و مدیریت کلیدهای واقعی، آدرس API و رمز مدیر را وارد کن.</p></div><span id="connection-indicator" class="connection-indicator">متصل نیست</span></div>
-        <form id="connect-form" class="connect-form">
-          <label><span>آدرس API</span><input id="api-url" class="text-input" type="url" placeholder="https://your-api-domain.com" autocomplete="url" required></label>
-          <label><span>رمز مدیر</span><input id="admin-password" class="text-input" type="password" placeholder="رمز تنظیم‌شده در سرور" autocomplete="current-password" required></label>
-          <button class="primary" type="submit">اتصال امن</button>
-        </form>
-        <p id="connection-status" class="connection-status">پس از اتصال، اطلاعات از دیتابیس مشترک خوانده می‌شود؛ دیگر روی مرورگر ذخیره نخواهد شد.</p>
-      </section>
-      <div class="hero">
-        <div class="hero-copy">
-          <span class="eyebrow">CONNECTION WORKSPACE</span>
-          <h2>تمام ارتباط‌های پروژه‌ها، <em>یک‌جا و منظم.</em></h2>
-          <p>برای هر پروژه یک شناسه مستقل بساز، دسته‌بندی کن و تنظیمات ارتباط‌ها را از یک داشبورد مدیریت کن.</p>
-          <div class="hero-stats"><strong id="total-count">۰</strong><span>اپلیکیشن ثبت‌شده در سرور</span></div>
-        </div>
-        <div class="hero-art" aria-hidden="true"><div class="orbit"></div><div class="core"><span>◈</span></div></div>
-      </div>
-      <div class="action-grid">
-        <button class="action-card" data-page="create"><span class="action-icon">＋</span><b>ساخت ارتباط جدید</b><small>ایجاد یک شناسه مستقل برای پروژه</small></button>
-        <button class="action-card" data-page="manage"><span class="action-icon">▤</span><b>مدیریت ارتباط‌ها</b><small>مشاهده، ویرایش یا حذف ارتباط‌ها</small></button>
-      </div>
-      <aside class="info-panel"><span class="info-icon">ⓘ</span><div><b>وضعیت زیرساخت</b><p>اطلاعات فعلاً روی همین مرورگر ذخیره می‌شود. اتصال به حساب کاربری، دیتابیس مشترک و تخصیص IP واقعی هنوز راه‌اندازی نشده است. برای انتقال اطلاعات بین دستگاه‌ها از نسخه پشتیبان استفاده کن.</p></div></aside>
-    </section>
+    <section class="login-card" aria-labelledby="page-title">
+      <div class="card-symbol" aria-hidden="true">⌁</div>
+      <span class="eyebrow">FLOOT ACCOUNT</span>
+      <h2 id="page-title">اول ایمیلت رو وارد کن</h2>
+      <p class="intro">برای ورود به فضای اختصاصی پروژه‌ها، ایمیل حساب Floot خودت رو بنویس.</p>
 
-    <section id="create" class="view hidden">
-      <button class="back" data-page="home">← بازگشت به خانه</button>
-      <div class="section-head"><span class="eyebrow">NEW CONNECTION</span><h2>ساخت ارتباط</h2><p>نوع ارتباط و نام پروژه را مشخص کن.</p></div>
-      <form id="create-form" class="panel">
-        <label class="field-label">نوع ارتباط</label>
-        <div class="type-grid">
-          <label class="type-option"><input type="radio" name="type" value="game" checked><span class="type-icon">🎮</span><b>بازی</b></label>
-          <label class="type-option"><input type="radio" name="type" value="chat"><span class="type-icon">💬</span><b>چت</b></label>
-          <label class="type-option"><input type="radio" name="type" value="app"><span class="type-icon">▣</span><b>اپلیکیشن</b></label>
-          <label class="type-option"><input type="radio" name="type" value="vpn"><span class="type-icon">◈</span><b>VPN</b></label>
-        </div>
-        <label class="field-label" for="service-name">نام پروژه</label>
-        <input class="text-input" id="service-name" maxlength="80" placeholder="مثلاً بازی جنگجو" autocomplete="off" required>
-        <button class="primary" type="submit">＋ ساخت ارتباط</button>
+      <form id="email-entry" novalidate>
+        <label for="account-email">ایمیل حساب Floot</label>
+        <input
+          id="account-email"
+          name="email"
+          type="email"
+          class="email-input"
+          placeholder="name@example.com"
+          autocomplete="email"
+          inputmode="email"
+          maxlength="254"
+          required
+          dir="ltr"
+        >
+        <p id="email-error" class="error" role="alert" aria-live="polite"></p>
+        <button id="continue-to-floot" class="continue-button" type="submit">
+          ادامه و ورود امن با Floot
+          <span aria-hidden="true">←</span>
+        </button>
       </form>
-    </section>
 
-    <section id="manage" class="view hidden">
-      <button class="back" data-page="home">← بازگشت به خانه</button>
-      <div class="section-head"><span class="eyebrow">YOUR CONNECTIONS</span><h2>مدیریت ارتباط‌ها</h2><p>دسته موردنظر را انتخاب کن تا ارتباط‌های آن نمایش داده شوند.</p></div>
-      <div class="manage-tools"><input id="record-search" class="text-input" type="search" placeholder="جست‌وجو در نام یا شناسه..." autocomplete="off"><div class="backup-actions"><button id="refresh-apps" class="secondary" type="button">بروزرسانی فهرست</button><button id="export-backup" class="secondary" type="button">خروجی فهرست</button></div></div>
-      <div class="category-grid">
-        <button class="category-card active" data-filter="all"><span class="cat-icon">▦</span><b>همه</b><span class="count" id="count-all">۰</span></button>
-        <button class="category-card" data-filter="game"><span class="cat-icon">🎮</span><b>بازی</b><span class="count" id="count-game">۰</span></button>
-        <button class="category-card" data-filter="chat"><span class="cat-icon">💬</span><b>چت</b><span class="count" id="count-chat">۰</span></button>
-        <button class="category-card" data-filter="app"><span class="cat-icon">▣</span><b>اپلیکیشن</b><span class="count" id="count-app">۰</span></button>
-        <button class="category-card" data-filter="vpn"><span class="cat-icon">◈</span><b>VPN</b><span class="count" id="count-vpn">۰</span></button>
+      <div class="security-note">
+        <span aria-hidden="true">◉</span>
+        <p>در مرحله بعد، Floot هویت حساب را تأیید می‌کند. ایمیل واردشده باید با همان ایمیل حساب Floot که وارد آن می‌شوی یکی باشد.</p>
       </div>
-      <div class="list-head"><h3 id="records-title">همه ارتباط‌ها</h3><span id="visible-count" class="visible-count"></span></div>
-      <div id="records" class="records"></div>
     </section>
-    <footer>اتصال امن • شناسه مستقل برای هر پروژه</footer>
-  </main>
 
-  <dialog id="edit-dialog">
-    <form method="dialog" id="edit-form">
-      <h3>ویرایش نام ارتباط</h3>
-      <input class="text-input" id="edit-name" maxlength="80" required>
-      <input id="edit-id" type="hidden">
-      <div class="dialog-actions"><button class="secondary" value="cancel">انصراف</button><button class="primary" id="save-edit" value="default">ذخیره تغییرات</button></div>
-    </form>
-  </dialog>
-  <dialog id="key-dialog"><form method="dialog"><h3>کلید API ساخته شد</h3><p class="key-warning">این کلید فقط همین یک‌بار نمایش داده می‌شود. آن را در جای امن ذخیره کن.</p><input id="new-api-key" class="text-input" type="text" readonly><div class="dialog-actions"><button id="copy-new-key" class="secondary" type="button">کپی کلید</button><button class="primary" value="close">متوجه شدم</button></div></form></dialog>\n  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <footer>
+      <span>اتصال امن به زیرساخت Floot</span>
+      <span>بدون درخواست رمز عبور در این صفحه</span>
+    </footer>
+  </main>
   <script type="module" src="./app.js"></script>
 </body>
 </html>
