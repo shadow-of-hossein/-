@@ -121,7 +121,7 @@ const server = createServer(async (req, res) => {
         const app = await store.createApp(id, name, type, hashApiKey(apiKey));
         return send(req, res, 201, { ok: true, app, apiKey, warning: "این کلید فقط همین یک‌بار نمایش داده می‌شود." });
       }
-      const appMatch = url.pathname.match(/^\\/_api\\/central\\/admin\\/apps\\/([A-Za-z0-9_-]+)$/);
+      const appMatch = url.pathname.match(/^\/_api\/central\/admin\/apps\/([A-Za-z0-9_-]+)$/);
       if (req.method === "PATCH" && appMatch) {
         const input = await readBody(req);
         const name = text(input.name, "name", 80);
