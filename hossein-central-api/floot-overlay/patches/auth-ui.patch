@@ -13,8 +13,7 @@
 +    const authorizeUrl = new URL("/_api/auth/oauth_authorize", window.location.origin);
 +    authorizeUrl.searchParams.set("provider", provider);
 +    if (email?.trim()) authorizeUrl.searchParams.set("email", email.trim().toLowerCase());
-+    const popup = await window.open(
-+      authorizeUrl.toString(),
++    const popup = await window.open(authorizeUrl.toString(),
 *** Update File: components/FlootLoginButton.tsx
 @@
  interface FlootLoginButtonProps {
