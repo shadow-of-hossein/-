@@ -75,7 +75,8 @@ using (phone_number = ((select auth.jwt()) ->> 'phone'));
 create policy "admins update own row" on public.site_admins for update to authenticated
 using (phone_number = ((select auth.jwt()) ->> 'phone')) with check (true);
 
-create policy "active products public read" on public.products for select to anon, authenticated
+create policy "products public read" on public.products for select to anon using (active = true);
+create policy "products authenticated read" on public.products for select to authenticated
 using (active = true or exists (select 1 from public.site_admins a where a.phone_number = ((select auth.jwt()) ->> 'phone')));
 create policy "admin insert products" on public.products for insert to authenticated
 with check (exists (select 1 from public.site_admins a where a.phone_number = ((select auth.jwt()) ->> 'phone')));
