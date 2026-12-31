@@ -92,3 +92,19 @@ dialog::backdrop{background:#05080dcc;backdrop-filter:blur(5px)}dialog form{disp
 @media(max-width:720px){.hero{grid-template-columns:1fr;padding:28px 25px}.hero-art{position:absolute;left:14px;top:20px;width:110px;height:110px;opacity:.5}.core{width:70px;height:70px;border-radius:22px;font-size:34px}.orbit{inset:2px}.hero-copy{position:relative;z-index:1}.category-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:560px){.shell{width:calc(100% - 26px);padding-top:17px}.topbar{padding-bottom:18px}.hero{min-height:260px;padding:24px 20px}.hero h2{font-size:25px}.hero-art{left:4px;top:16px;opacity:.3}.action-grid{gap:10px}.action-card{min-height:135px;padding:16px}.manage-tools{grid-template-columns:1fr}.backup-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.records{grid-template-columns:1fr}.category-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.section-head h2{font-size:23px}}
 @media(max-width:380px){.action-grid{grid-template-columns:1fr}.action-card{min-height:112px}.type-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.demo-pill{font-size:9px}h1{font-size:19px}}
+
+
+.api-connect-panel{margin:0 0 18px;padding:20px;border:1px solid #3b4c62;border-radius:20px;background:linear-gradient(120deg,#14263a,#171d2b);box-shadow:0 14px 40px #0004}
+.api-connect-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:16px}
+.api-connect-heading h2{margin:5px 0;font-size:18px;font-weight:900}
+.api-connect-heading p{margin:0;color:var(--muted);font-size:11px;line-height:1.9}
+.connection-indicator{flex:none;padding:6px 11px;border:1px solid #64484a;border-radius:30px;color:#e5a9aa;background:#2c2026;font-size:10px}
+.connection-indicator.connected{border-color:#376c5c;color:#8ee0c1;background:#172d2a}
+.connect-form{display:grid;grid-template-columns:1fr 1fr auto;align-items:end;gap:10px}
+.connect-form label{display:grid;gap:7px;color:#cbd6e5;font-size:11px;font-weight:700}
+.connect-form .primary{min-width:120px}
+.connection-status{margin:11px 0 0;color:#9eafc3;font-size:11px;line-height:1.9}
+.key-warning{margin:0;color:#e6c98e;font-size:12px;line-height:1.9}
+#new-api-key{direction:ltr;text-align:left;font-family:monospace;font-size:11px}
+@media(max-width:720px){.connect-form{grid-template-columns:1fr 1fr}.connect-form .primary{grid-column:1/-1}.api-connect-heading h2{font-size:16px}}
+@media(max-width:480px){.api-connect-panel{padding:16px}.connect-form{grid-template-columns:1fr}.connect-form .primary{grid-column:auto}.api-connect-heading{flex-direction:column}}
