@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "workspace": {
+    "name": "Hot Edit",
+    "github": {
+      "owner": "shadow-of-hossein",
+      "repository": "-",
+      "branch": "main",
+      "configPath": "floot.config.json"
+    }
+  },
+  "discovery": {
+    "rootFoldersOnly": true,
+    "hiddenFolders": [
+      ".github",
+      "project-hub",
+      "project-runner",
+      "node_modules",
+      "dist",
+      "build"
+    ],
+    "refreshIntervalSeconds": 60,
+    "maxFilesPerProject": 250
+  },
+  "execution": {
+    "providers": [
+      "internal",
+      "static",
+      "stackblitz",
+      "replit",
+      "github"
+    ],
+    "defaultProvider": "stackblitz"
+  },
+  "security": {
+    "credentialsStoredInRepository": false,
+    "allowPrivateTokensInBrowser": false
+  }
+}
