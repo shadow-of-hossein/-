@@ -48,6 +48,8 @@ npm run serve
 
 ## نمونه استفاده در بازی
 
+فایل `src/sdk/online-engine.js` را در پروژه بازی کپی کن (به‌تنهایی قابل استفاده است):
+
 ```js
 import { OnlineEngine } from "./online-engine.js";
 

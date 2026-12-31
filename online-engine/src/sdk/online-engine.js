@@ -1,5 +1,33 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.121.0";
-import { assertSafeEvent, buildRoomTopic, createRoomCode } from "../core.mjs";
+
+const ROOM_ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+
+function createRoomCode(cryptoApi = globalThis.crypto) {
+  if (!cryptoApi?.getRandomValues) throw new Error("مولد تصادفی امن در دسترس نیست.");
+  const bytes = new Uint8Array(8);
+  cryptoApi.getRandomValues(bytes);
+  return Array.from(bytes, (byte) => ROOM_ALPHABET[byte % ROOM_ALPHABET.length]).join("");
+}
+
+function buildRoomTopic(projectId, roomCode) {
+  const project = String(projectId ?? "");
+  const code = String(roomCode ?? "").toUpperCase();
+  if (!/^[a-zA-Z0-9_-]{1,64}$/.test(project)) throw new Error("شناسه پروژه معتبر نیست.");
+  if (!/^[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{8}$/.test(code)) throw new Error("کد اتاق باید ۸ نویسه معتبر داشته باشد.");
+  return `he:${project}:room:${code}`;
+}
+
+function assertSafeEvent(eventName, payload, maxBytes = 8192) {
+  const name = String(eventName ?? "");
+  if (!/^[a-z][a-z0-9-]{0,39}$/.test(name)) throw new Error("نام رویداد معتبر نیست.");
+  let serialized;
+  try { serialized = JSON.stringify(payload ?? null); }
+  catch { throw new Error("داده رویداد باید JSON معتبر باشد."); }
+  if (new TextEncoder().encode(serialized).byteLength > maxBytes) {
+    throw new Error("حجم هر رویداد حداکثر ۸ کیلوبایت است.");
+  }
+  return true;
+}
 
 export class OnlineEngine {
   constructor({ supabaseUrl, publishableKey, projectId, publicKey, displayName = "بازیکن" }) {
@@ -56,10 +84,7 @@ export class OnlineEngine {
     if (this.channel) await this.disconnect();
 
     const channel = this.client.channel(topic, {
-      config: {
-        broadcast: { ack: true },
-        presence: { key: this.user.id },
-      },
+      config: { broadcast: { ack: true }, presence: { key: this.user.id } },
     });
 
     channel
@@ -77,9 +102,7 @@ export class OnlineEngine {
     await new Promise((resolve, reject) => {
       channel.subscribe((status, error) => {
         if (status === "SUBSCRIBED") resolve();
-        if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
-          reject(error || new Error("اتصال به اتاق برقرار نشد."));
-        }
+        if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") reject(error || new Error("اتصال به اتاق برقرار نشد."));
       });
     });
 
@@ -99,12 +122,7 @@ export class OnlineEngine {
     return this.channel.send({
       type: "broadcast",
       event: "engine-event",
-      payload: {
-        event: eventName,
-        data: payload ?? null,
-        from: this.user.id,
-        sentAt: new Date().toISOString(),
-      },
+      payload: { event: eventName, data: payload ?? null, from: this.user.id, sentAt: new Date().toISOString() },
     });
   }
 
@@ -115,12 +133,7 @@ export class OnlineEngine {
     return this.channel.send({
       type: "broadcast",
       event: "engine-chat",
-      payload: {
-        text,
-        from: this.user.id,
-        displayName: this.displayName,
-        sentAt: new Date().toISOString(),
-      },
+      payload: { text, from: this.user.id, displayName: this.displayName, sentAt: new Date().toISOString() },
     });
   }
 
