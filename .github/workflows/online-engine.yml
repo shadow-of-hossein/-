@@ -1,7 +1,7 @@
 name: Online Engine CI
 on:
   push:
-    branches: [online-engine-v0.1]
+    branches: [main, online-engine-v0.1]
     paths: ["online-engine/**", ".github/workflows/online-engine.yml"]
   pull_request:
     paths: ["online-engine/**", ".github/workflows/online-engine.yml"]
