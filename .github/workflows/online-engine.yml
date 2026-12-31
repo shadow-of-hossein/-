@@ -1,0 +1,24 @@
+name: Online Engine CI
+on:
+  push:
+    branches: [online-engine-v0.1]
+    paths: ["online-engine/**", ".github/workflows/online-engine.yml"]
+  pull_request:
+    paths: ["online-engine/**", ".github/workflows/online-engine.yml"]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Unit tests
+        run: npm test
+        working-directory: online-engine
+      - name: JavaScript syntax checks
+        run: |
+          node --check src/app.js
+          node --check src/sdk/online-engine.js
+          node --check src/sdk/server-client.mjs
+        working-directory: online-engine
