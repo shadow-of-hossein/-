@@ -1,229 +1,248 @@
-const CONNECTION_TYPES = ['game', 'chat', 'app', 'vpn'];
-const STORAGE_KEY = 'connection-center-demo-v3';
-const labels = { all: 'همه ارتباط‌ها', game: 'بازی', chat: 'چت', app: 'اپلیکیشن', vpn: 'VPN' };
-const icons = { game: '🎮', chat: '💬', app: '▣', vpn: '◈' };
-let memoryItems = [];
-let activeFilter = 'all';
-let searchTerm = '';
-let items = load();
-
+const TYPES = ["game", "chat", "app", "vpn"];
+const labels = { all: "همه ارتباط‌ها", game: "بازی", chat: "چت", app: "اپلیکیشن", vpn: "VPN" };
+const icons = { game: "🎮", chat: "💬", app: "▣", vpn: "◈" };
 const $ = (id) => document.getElementById(id);
-function load() {
+let apiBase = localStorage.getItem("cc-api-base") || "";
+let adminToken = sessionStorage.getItem("cc-admin-session") || "";
+let items = [];
+let activeFilter = "all";
+let searchTerm = "";
+let toastTimer;
+
+function cleanBase(value) {
+  return value.trim().replace(/\/+$/, "");
+}
+async function api(path, options = {}) {
+  const headers = { "content-type": "application/json", ...(options.headers || {}) };
+  if (adminToken) headers.authorization = "Bearer " + adminToken;
+  const response = await fetch(apiBase + path, { ...options, headers, cache: "no-store" });
+  let data;
+  try { data = await response.json(); } catch { throw new Error("پاسخ سرور معتبر نیست."); }
+  if (!response.ok || data.ok === false) {
+    if (response.status === 401) disconnect(false);
+    throw new Error(data.error || "ارتباط با سرور ناموفق بود.");
+  }
+  return data;
+}
+function toast(message, error = false) {
+  const el = $("toast");
+  el.textContent = message;
+  el.classList.toggle("error", error);
+  el.classList.add("visible");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("visible"), 2800);
+}
+function setConnection(connected, message) {
+  $("connection-indicator").textContent = connected ? "متصل" : "متصل نیست";
+  $("connection-indicator").classList.toggle("connected", connected);
+  $("connection-status").textContent = message;
+}
+function disconnect(showMessage = true) {
+  adminToken = "";
+  sessionStorage.removeItem("cc-admin-session");
+  items = [];
+  render();
+  setConnection(false, "نشست مدیر فعال نیست. برای دسترسی به اپلیکیشن‌ها دوباره متصل شو.");
+  if (showMessage) toast("اتصال مدیر قطع شد.");
+}
+async function loadApps() {
+  const data = await api("/_api/central/admin/apps", { method: "GET" });
+  items = Array.isArray(data.apps) ? data.apps : [];
+  render();
+  setConnection(true, items.length + " اپلیکیشن از دیتابیس مرکزی دریافت شد.");
+  $("total-count").textContent = items.length.toLocaleString("fa-IR");
+}
+$("api-url").value = apiBase;
+$("connect-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  apiBase = cleanBase($("api-url").value);
+  if (!/^https?:\/\//i.test(apiBase)) return toast("آدرس API باید با https:// یا http:// شروع شود.", true);
+  $("connection-status").textContent = "در حال اتصال...";
   try {
-    const value = localStorage.getItem(STORAGE_KEY);
-    if (!value) return [];
-    const parsed = JSON.parse(value);
-    return Array.isArray(parsed) ? parsed.filter(isValidItem) : [];
-  } catch { return memoryItems; }
-}
-function save() {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); }
-  catch { memoryItems = items; }
-}
-function isValidItem(item) {
-  return !!item && typeof item.id === 'string' && typeof item.name === 'string' &&
-    item.name.trim().length > 0 && item.name.length <= 80 && CONNECTION_TYPES.includes(item.type) &&
-    typeof item.clientSecret === 'string';
-}
-function makeSecret() {
-  const bytes = new Uint8Array(24);
-  crypto.getRandomValues(bytes);
-  return [...bytes].map(v => v.toString(16).padStart(2, '0')).join('');
-}
-function createItem(name, type) {
-  const cleanName = name.trim();
-  if (!cleanName || cleanName.length > 80) throw new Error('نام باید بین ۱ تا ۸۰ نویسه باشد.');
-  if (!CONNECTION_TYPES.includes(type)) throw new Error('نوع ارتباط معتبر نیست.');
-  return { id: crypto.randomUUID(), name: cleanName, type, status: 'pending_provider',
-    publicIp: null, endpoint: null, clientSecret: makeSecret(), clientCount: 0,
-    createdAt: new Date().toISOString() };
-}
-function show(page) {
-  document.querySelectorAll('.view').forEach(view => view.classList.toggle('hidden', view.id !== page));
-  if (page === 'manage') render();
-  if (page === 'home') $('total-count').textContent = items.length.toLocaleString('fa-IR');
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-}
-document.querySelectorAll('[data-page]').forEach(button => button.addEventListener('click', () => show(button.dataset.page)));
-document.querySelectorAll('[data-filter]').forEach(button => button.addEventListener('click', () => {
+    const response = await fetch(apiBase + "/_api/central/admin/session", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ password: $("admin-password").value }),
+      cache: "no-store"
+    });
+    const data = await response.json();
+    if (!response.ok || !data.token) throw new Error(data.error || "ورود مدیر ناموفق بود.");
+    adminToken = data.token;
+    sessionStorage.setItem("cc-admin-session", adminToken);
+    localStorage.setItem("cc-api-base", apiBase);
+    $("admin-password").value = "";
+    await loadApps();
+    toast("اتصال به بک‌اند مرکزی برقرار شد.");
+  } catch (error) {
+    disconnect(false);
+    setConnection(false, error.message || "اتصال برقرار نشد.");
+    toast(error.message || "اتصال برقرار نشد.", true);
+  }
+});
+document.querySelectorAll("[data-page]").forEach(button => button.addEventListener("click", () => show(button.dataset.page)));
+document.querySelectorAll("[data-filter]").forEach(button => button.addEventListener("click", () => {
   activeFilter = button.dataset.filter;
-  document.querySelectorAll('[data-filter]').forEach(row => row.classList.toggle('active', row.dataset.filter === activeFilter));
+  document.querySelectorAll("[data-filter]").forEach(row => row.classList.toggle("active", row.dataset.filter === activeFilter));
   render();
 }));
-
-$('create-form').addEventListener('submit', event => {
+function show(page) {
+  document.querySelectorAll(".view").forEach(view => view.classList.toggle("hidden", view.id !== page));
+  if (page === "manage") render();
+  if (page === "home") $("total-count").textContent = items.length.toLocaleString("fa-IR");
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+$("create-form").addEventListener("submit", async event => {
   event.preventDefault();
+  if (!adminToken) return toast("ابتدا به بک‌اند مرکزی متصل شو.", true);
+  const type = new FormData(event.currentTarget).get("type");
+  const name = $("service-name").value.trim();
+  if (!TYPES.includes(type) || !name || name.length > 80) return toast("نام یا نوع اپلیکیشن معتبر نیست.", true);
   try {
-    const type = new FormData(event.currentTarget).get('type');
-    items.unshift(createItem($('service-name').value, type));
-    save();
-    $('service-name').value = '';
+    const data = await api("/_api/central/admin/apps", { method: "POST", body: JSON.stringify({ name }) });
+    items.unshift(data.app);
+    $("service-name").value = "";
     activeFilter = type;
-    document.querySelectorAll('[data-filter]').forEach(row => row.classList.toggle('active', row.dataset.filter === activeFilter));
-    show('manage');
-    toast('ارتباط آزمایشی ساخته شد.');
+    document.querySelectorAll("[data-filter]").forEach(row => row.classList.toggle("active", row.dataset.filter === activeFilter));
+    render();
+    $("new-api-key").value = data.apiKey;
+    $("key-dialog").showModal();
+    show("manage");
+    toast("اپلیکیشن و کلید اختصاصی ساخته شد.");
   } catch (error) { toast(error.message, true); }
 });
-
-$('record-search').addEventListener('input', event => {
+$("record-search").addEventListener("input", event => {
   searchTerm = event.target.value.trim().toLocaleLowerCase();
   render();
 });
-
 function render() {
-  for (const type of CONNECTION_TYPES) {
-    $('count-' + type).textContent = items.filter(item => item.type === type).length.toLocaleString('fa-IR');
-  }
-  $('count-all').textContent = items.length.toLocaleString('fa-IR');
-  $('total-count').textContent = items.length.toLocaleString('fa-IR');
-  const list = $('records');
+  for (const type of TYPES) $("count-" + type).textContent = items.length.toLocaleString("fa-IR");
+  for (const type of TYPES) $("count-" + type).textContent = items.filter(item => item.type === type).length.toLocaleString("fa-IR");
+  $("count-all").textContent = items.length.toLocaleString("fa-IR");
+  $("total-count").textContent = items.length.toLocaleString("fa-IR");
+  $("records-title").textContent = labels[activeFilter] || labels.all;
+  const list = $("records");
   list.replaceChildren();
-  $('records-title').textContent = labels[activeFilter] || labels.all;
-  const filtered = items.filter(item => (activeFilter === 'all' || item.type === activeFilter) &&
+  const filtered = items.filter(item => (activeFilter === "all" || item.type === activeFilter) &&
     (item.name.toLocaleLowerCase().includes(searchTerm) || item.id.toLocaleLowerCase().includes(searchTerm)));
-  $('visible-count').textContent = filtered.length.toLocaleString('fa-IR') + ' مورد';
+  $("visible-count").textContent = filtered.length.toLocaleString("fa-IR") + " مورد";
   if (!filtered.length) {
-    list.append(emptyState(searchTerm ? 'موردی با این عبارت پیدا نشد.' : 'در این بخش هنوز ارتباطی ساخته نشده است.'));
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    const p = document.createElement("p");
+    p.textContent = adminToken ? "در این بخش هنوز اپلیکیشنی ثبت نشده است." : "برای دیدن اپلیکیشن‌ها ابتدا به بک‌اند متصل شو.";
+    empty.append(p);
+    list.append(empty);
     return;
   }
   for (const item of filtered) list.append(makeCard(item));
 }
-function emptyState(message) {
-  const el = document.createElement('div');
-  el.className = 'empty';
-  const icon = document.createElement('span');
-  icon.className = 'empty-icon';
-  icon.textContent = '◇';
-  const p = document.createElement('p');
-  p.textContent = message;
-  el.append(icon, p);
-  return el;
-}
 function makeCard(item) {
-  const card = document.createElement('article');
-  card.className = 'record-card';
-  const head = document.createElement('div');
-  head.className = 'record-heading';
-  const title = document.createElement('div');
-  title.className = 'record-title';
-  const icon = document.createElement('span');
-  icon.className = 'record-icon';
-  icon.textContent = icons[item.type];
-  const name = document.createElement('b');
+  const card = document.createElement("article");
+  card.className = "record-card";
+  const head = document.createElement("div");
+  head.className = "record-heading";
+  const title = document.createElement("div");
+  title.className = "record-title";
+  const icon = document.createElement("span");
+  icon.className = "record-icon";
+  icon.textContent = icons[item.type] || "▣";
+  const name = document.createElement("b");
   name.textContent = item.name;
   title.append(icon, name);
-  const status = document.createElement('span');
-  status.className = 'status';
-  status.textContent = 'در انتظار سرور';
+  const status = document.createElement("span");
+  status.className = "status";
+  status.textContent = "فعال";
   head.append(title, status);
-  const details = document.createElement('div');
-  details.className = 'record-details';
-  details.append(detail('شناسه', item.id), detail('IP عمومی', 'هنوز تخصیص داده نشده'), detail('کاربران فعال', '—'));
-  const actions = document.createElement('div');
-  actions.className = 'record-actions';
-  actions.append(action('کپی کلید آزمایشی', () => copy(item.clientSecret)),
-    action('ویرایش نام', () => edit(item)), action('حذف', () => remove(item), true));
+  const details = document.createElement("div");
+  details.className = "record-details";
+  details.append(detail("شناسه اپلیکیشن", item.id), detail("کلید API", "ذخیره امن؛ فقط یک‌بار نمایش"), detail("تاریخ ساخت", formatDate(item.createdAt)));
+  const actions = document.createElement("div");
+  actions.className = "record-actions";
+  actions.append(action("کپی شناسه", () => copy(item.id)), action("ویرایش نام", () => edit(item)), action("ابطال کلید", () => revoke(item), true));
   card.append(head, details, actions);
   return card;
 }
 function detail(label, value) {
-  const wrap = document.createElement('div');
-  wrap.className = 'detail';
-  const key = document.createElement('span');
+  const wrap = document.createElement("div");
+  wrap.className = "detail";
+  const key = document.createElement("span");
   key.textContent = label;
-  const val = document.createElement('b');
+  const val = document.createElement("b");
   val.textContent = value;
   wrap.append(key, val);
   return wrap;
 }
 function action(label, callback, danger = false) {
-  const button = document.createElement('button');
-  button.type = 'button';
+  const button = document.createElement("button");
+  button.type = "button";
   button.textContent = label;
-  if (danger) button.className = 'danger';
-  button.addEventListener('click', callback);
+  if (danger) button.className = "danger";
+  button.addEventListener("click", callback);
   return button;
+}
+function formatDate(value) {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? "—" : date.toLocaleString("fa-IR");
 }
 async function copy(value) {
   try {
     await navigator.clipboard.writeText(value);
-    toast('کلید آزمایشی کپی شد.');
-  } catch {
-    const input = document.createElement('textarea');
-    input.value = value;
-    input.style.position = 'fixed';
-    input.style.opacity = '0';
-    document.body.append(input);
-    input.select();
-    const ok = document.execCommand('copy');
-    input.remove();
-    toast(ok ? 'کلید آزمایشی کپی شد.' : 'کپی در این مرورگر پشتیبانی نمی‌شود.', !ok);
-  }
+    toast("کپی شد.");
+  } catch { toast("کپی در این مرورگر در دسترس نیست.", true); }
 }
 function edit(item) {
-  $('edit-id').value = item.id;
-  $('edit-name').value = item.name;
-  $('edit-dialog').showModal();
-  $('edit-name').focus();
+  $("edit-id").value = item.id;
+  $("edit-name").value = item.name;
+  $("edit-dialog").showModal();
+  $("edit-name").focus();
 }
-$('edit-form').addEventListener('submit', event => {
-  if (event.submitter?.id !== 'save-edit') return;
+$("edit-form").addEventListener("submit", async event => {
+  if (event.submitter?.id !== "save-edit") return;
   event.preventDefault();
-  const item = items.find(row => row.id === $('edit-id').value);
-  const name = $('edit-name').value.trim();
-  if (!item || !name || name.length > 80) return toast('نام باید بین ۱ تا ۸۰ نویسه باشد.', true);
-  item.name = name;
-  save();
-  $('edit-dialog').close();
-  render();
-  toast('نام ارتباط تغییر کرد.');
+  const id = $("edit-id").value;
+  const name = $("edit-name").value.trim();
+  if (!name || name.length > 80) return toast("نام باید بین ۱ تا ۸۰ نویسه باشد.", true);
+  try {
+    const data = await api("/_api/central/admin/apps/" + encodeURIComponent(id), { method: "PATCH", body: JSON.stringify({ name }) });
+    items = items.map(item => item.id === id ? data.app : item);
+    $("edit-dialog").close();
+    render();
+    toast("نام اپلیکیشن تغییر کرد.");
+  } catch (error) { toast(error.message, true); }
 });
-function remove(item) {
-  if (!confirm('ارتباط «' + item.name + '» حذف شود؟')) return;
-  items = items.filter(row => row.id !== item.id);
-  save();
-  render();
-  toast('ارتباط حذف شد.');
+async function revoke(item) {
+  if (!confirm("کلید و دسترسی اپلیکیشن «" + item.name + "» باطل شود؟ این عملیات قابل بازگشت نیست.")) return;
+  try {
+    await api("/_api/central/admin/apps/" + encodeURIComponent(item.id), { method: "DELETE" });
+    items = items.filter(row => row.id !== item.id);
+    render();
+    toast("کلید اپلیکیشن باطل شد.");
+  } catch (error) { toast(error.message, true); }
 }
-$('export-backup').addEventListener('click', () => {
-  const payload = { schemaVersion: 1, exportedAt: new Date().toISOString(), items };
-  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+$("refresh-apps").addEventListener("click", async () => {
+  try { await loadApps(); toast("فهرست بروزرسانی شد."); }
+  catch (error) { toast(error.message, true); }
+});
+$("export-backup").addEventListener("click", () => {
+  const payload = { schemaVersion: 2, exportedAt: new Date().toISOString(), apps: items.map(({ id, name, createdAt }) => ({ id, name, createdAt })) };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
+  const a = document.createElement("a");
   a.href = url;
-  a.download = 'connection-center-backup.json';
+  a.download = "hossein-central-api-apps.json";
   a.click();
   URL.revokeObjectURL(url);
-  toast('نسخه پشتیبان دریافت شد.');
+  toast("فهرست اپلیکیشن‌ها دریافت شد؛ کلیدها در فایل نیستند.");
 });
-$('import-backup').addEventListener('click', () => $('backup-file').click());
-$('backup-file').addEventListener('change', async event => {
-  const file = event.target.files?.[0];
-  if (!file) return;
-  try {
-    if (file.size > 2 * 1024 * 1024) throw new Error('حجم فایل پشتیبان بیشتر از ۲ مگابایت است.');
-    const parsed = JSON.parse(await file.text());
-    if (parsed?.schemaVersion !== 1 || !Array.isArray(parsed.items) || !parsed.items.every(isValidItem)) {
-      throw new Error('ساختار فایل پشتیبان معتبر نیست.');
-    }
-    if (!confirm('اطلاعات فعلی با ' + parsed.items.length + ' ارتباط جایگزین شود؟')) return;
-    items = parsed.items;
-    save();
-    activeFilter = 'all';
-    document.querySelectorAll('[data-filter]').forEach(row => row.classList.toggle('active', row.dataset.filter === 'all'));
-    render();
-    toast('نسخه پشتیبان بازیابی شد.');
-  } catch (error) { toast(error.message || 'خواندن فایل ناموفق بود.', true); }
-  finally { event.target.value = ''; }
-});
-let toastTimer;
-function toast(message, error = false) {
-  const el = $('toast');
-  el.textContent = message;
-  el.classList.toggle('error', error);
-  el.classList.add('visible');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove('visible'), 2600);
+$("copy-new-key").addEventListener("click", () => copy($("new-api-key").value));
+document.querySelectorAll("[data-filter]").forEach(row => row.classList.toggle("active", row.dataset.filter === activeFilter));
+if (apiBase) $("api-url").value = apiBase;
+if (apiBase && adminToken) {
+  loadApps().catch(error => {
+    disconnect(false);
+    setConnection(false, error.message || "نشست مدیر منقضی شده است.");
+  });
+} else {
+  setConnection(false, "برای ساخت و مدیریت کلیدهای واقعی، به آدرس API و رمز مدیر نیاز است.");
 }
-document.querySelectorAll('[data-filter]').forEach(row => row.classList.toggle('active', row.dataset.filter === activeFilter));
-show('home');
+show("home");
