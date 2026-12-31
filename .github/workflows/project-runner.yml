@@ -1,0 +1,28 @@
+name: Project Runner checks
+
+on:
+  push:
+    paths:
+      - "project-runner/**"
+      - "connection-center/.stackblitzrc"
+      - ".github/workflows/project-runner.yml"
+  pull_request:
+    paths:
+      - "project-runner/**"
+      - "connection-center/.stackblitzrc"
+      - ".github/workflows/project-runner.yml"
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate launcher JavaScript
+        run: node --check project-runner/app.js
+      - name: Validate StackBlitz project configuration
+        run: node -e "const fs=require('fs');const c=JSON.parse(fs.readFileSync('connection-center/.stackblitzrc','utf8'));if(c.startCommand!=='npm run serve')process.exit(1)"
+      - name: Validate launcher entry files
+        run: test -s project-runner/index.html && test -s project-runner/styles.css && test -s project-runner/README.md
