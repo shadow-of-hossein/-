@@ -17,7 +17,8 @@ create index if not exists engine_projects_owner_created_idx
 
 alter table public.engine_projects enable row level security;
 revoke all on table public.engine_projects from anon, authenticated;
-grant select on table public.engine_projects to authenticated;
+grant select (id, owner_id, name, kind, public_key, created_at, revoked_at)
+  on table public.engine_projects to authenticated;
 
 drop policy if exists "owners can read their engine projects" on public.engine_projects;
 create policy "owners can read their engine projects"

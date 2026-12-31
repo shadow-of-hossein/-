@@ -1,15 +1,9 @@
 import { createClient } from "npm:@supabase/supabase-js@2.121.0";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
-
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
     status,
-    headers: { ...corsHeaders, "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json" },
   });
 
 async function sha256(value: string) {
@@ -25,7 +19,6 @@ function safeEqual(left: string, right: string) {
 }
 
 Deno.serve(async (request) => {
-  if (request.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (request.method !== "POST") return json({ error: "Method not allowed" }, 405);
 
   const url = Deno.env.get("SUPABASE_URL");
@@ -33,7 +26,7 @@ Deno.serve(async (request) => {
   if (!url || !secretKey) return json({ error: "Server configuration is incomplete." }, 500);
 
   const projectId = request.headers.get("X-Engine-Project");
-  const credential = request.headers.get("Authorization")?.replace(/^Bearer\s+/i, "") ?? "";
+  const credential = request.headers.get("Authorization")?.replace(/^Bearer\\s+/i, "") ?? "";
   if (!projectId || !/^[0-9a-f-]{36}$/i.test(projectId) || !credential.startsWith("he_sec_")) {
     return json({ error: "Project credentials required." }, 401);
   }
@@ -70,8 +63,8 @@ Deno.serve(async (request) => {
   }
 
   if (action === "set") {
-    let serialized: string;
-    try { serialized = JSON.stringify(body.value); } catch { return json({ error: "Value must be JSON serializable." }, 400); }
+    if (body.value === undefined) return json({ error: "A JSON value is required." }, 400);
+    const serialized = JSON.stringify(body.value);
     if (new TextEncoder().encode(serialized).byteLength > 32768) {
       return json({ error: "A stored value may not exceed 32 KB." }, 413);
     }
