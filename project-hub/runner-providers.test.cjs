@@ -10,7 +10,7 @@ test("StackBlitz targets the exact project subfolder", () => {
 test("static HTML fallback appears only when an HTML entry exists", () => {
   const withHtml = buildRunnerOptions("owner", "repo", "main", "site", "site/index.html");
   const withoutHtml = buildRunnerOptions("owner", "repo", "main", "service", null);
-  assert.match(withHtml.find(x => x.id === "static").url, /raw\\.githack\\.com\\/owner\\/repo\\/main\\/site\\/index\\.html$/);
+  assert.equal(withHtml.find(x => x.id === "static").url, "https://raw.githack.com/owner/repo/main/site/index.html");
   assert.equal(withoutHtml.some(x => x.id === "static"), false);
 });
 
