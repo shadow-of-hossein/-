@@ -8,23 +8,32 @@ const [html, app] = await Promise.all([
   readFile(new URL('app.js', root), 'utf8')
 ]);
 
-test('management controls exist and are wired in the client', () => {
-  for (const id of ['record-search', 'export-backup', 'import-backup', 'backup-file', 'visible-count', 'count-all']) {
+test('dashboard requires an API URL and administrator sign-in', () => {
+  for (const id of ['connect-form', 'api-url', 'admin-password', 'connection-status', 'connection-indicator']) {
     assert.match(html, new RegExp('id="' + id + '"'));
   }
-  for (const id of ['record-search', 'export-backup', 'import-backup', 'backup-file']) {
-    assert.ok(app.includes("$('" + id + "')"), 'missing handler for ' + id);
-  }
+  assert.match(app, /\/_api\/central\/admin\/session/);
+  assert.match(app, /sessionStorage\.setItem\("cc-admin-session"/);
 });
 
-test('all category is the default filter and is handled as a real category', () => {
-  assert.match(app, /let activeFilter = 'all'/);
-  assert.match(app, /activeFilter === 'all' \|\| item\.type === activeFilter/);
+test('app management uses the authenticated Central API', () => {
+  assert.match(app, /\/_api\/central\/admin\/apps/);
+  assert.match(app, /method: "PATCH"/);
+  assert.match(app, /method: "DELETE"/);
+  assert.match(app, /method: "POST"/);
+  assert.match(app, /Authorization|authorization/);
+});
+
+test('app category is sent to the server and used for filtering', () => {
+  assert.match(app, /JSON\.stringify\(\{ name, type \}\)/);
+  assert.match(app, /activeFilter === "all" \|\| item\.type === activeFilter/);
   assert.match(app, /labels\[activeFilter\] \|\| labels\.all/);
 });
 
-test('backup import validates schema and file size before replacing data', () => {
-  assert.match(app, /file\.size > 2 \* 1024 \* 1024/);
-  assert.match(app, /parsed\?\.schemaVersion !== 1/);
-  assert.match(app, /confirm\('اطلاعات فعلی/);
+test('new API key is shown in a one-time dialog and excluded from exports', () => {
+  assert.match(html, /id="key-dialog"/);
+  assert.match(html, /id="new-api-key"/);
+  assert.match(app, /data\.apiKey/);
+  assert.match(app, /items\.map\(\(\{ id, name, createdAt \}\)/);
+  assert.match(app, /کلیدها در فایل نیستند/);
 });
