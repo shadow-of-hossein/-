@@ -100,13 +100,14 @@ const server = createServer(async (req, res) => {
       const input = await readBody(req);
       const password = typeof input.password === "string" ? input.password : "";
       if (!safeEqual(password, adminPassword)) return send(req, res, 401, { ok: false, error: "invalid_credentials" });
+      for (const [session, expiresAt] of sessions) if (expiresAt <= Date.now()) sessions.delete(session);
       const token = "hc_admin_" + randomBytes(32).toString("base64url");
       sessions.set(token, Date.now() + SESSION_TTL_MS);
       return send(req, res, 200, { ok: true, token, expiresIn: SESSION_TTL_MS });
     }
 
     if (url.pathname.startsWith("/_api/central/admin/")) {
-      if (!adminLimiter.allow(bearer(req) || remote)) return send(req, res, 429, { ok: false, error: "rate_limited" });
+      if (!adminLimiter.allow(remote)) return send(req, res, 429, { ok: false, error: "rate_limited" });
       if (!isAdmin(req)) return send(req, res, 401, { ok: false, error: "admin_auth_required" });
       if (req.method === "GET" && url.pathname === "/_api/central/admin/apps") {
         return send(req, res, 200, { ok: true, apps: await store.listApps() });
