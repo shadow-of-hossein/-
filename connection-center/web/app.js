@@ -98,7 +98,7 @@ $("create-form").addEventListener("submit", async event => {
   const name = $("service-name").value.trim();
   if (!TYPES.includes(type) || !name || name.length > 80) return toast("نام یا نوع اپلیکیشن معتبر نیست.", true);
   try {
-    const data = await api("/_api/central/admin/apps", { method: "POST", body: JSON.stringify({ name }) });
+    const data = await api("/_api/central/admin/apps", { method: "POST", body: JSON.stringify({ name, type }) });
     items.unshift(data.app);
     $("service-name").value = "";
     activeFilter = type;
@@ -115,7 +115,6 @@ $("record-search").addEventListener("input", event => {
   render();
 });
 function render() {
-  for (const type of TYPES) $("count-" + type).textContent = items.length.toLocaleString("fa-IR");
   for (const type of TYPES) $("count-" + type).textContent = items.filter(item => item.type === type).length.toLocaleString("fa-IR");
   $("count-all").textContent = items.length.toLocaleString("fa-IR");
   $("total-count").textContent = items.length.toLocaleString("fa-IR");
