@@ -22,16 +22,6 @@
     "refreshIntervalSeconds": 60,
     "maxFilesPerProject": 250
   },
-  "execution": {
-    "providers": [
-      "internal",
-      "static",
-      "stackblitz",
-      "replit",
-      "github"
-    ],
-    "defaultProvider": "stackblitz"
-  },
   "security": {
     "credentialsStoredInRepository": false,
     "allowPrivateTokensInBrowser": false
