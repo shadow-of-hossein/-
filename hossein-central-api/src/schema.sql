@@ -5,6 +5,7 @@ CREATE TABLE IF NOT EXISTS public.central_apps (
   created_at timestamptz NOT NULL DEFAULT now(),
   revoked_at timestamptz
 );
+ALTER TABLE public.central_apps ADD COLUMN IF NOT EXISTS type text NOT NULL DEFAULT 'app';
 CREATE INDEX IF NOT EXISTS central_apps_active_created_idx
   ON public.central_apps (created_at DESC) WHERE revoked_at IS NULL;
 
