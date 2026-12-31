@@ -8,6 +8,7 @@
 
 ## Projects
 - [Hossein Central API](./hossein-central-api/README.md)
+- [مرکز ارتباطات](./connection-center/README.md)
 - [Project Hub](./project-hub/README.md)
 
 ## Workflow
