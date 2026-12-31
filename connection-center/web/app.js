@@ -1,4 +1,4 @@
-import { CONNECTION_TYPES } from '../src/records.js';
+const CONNECTION_TYPES = ['game', 'chat', 'app', 'vpn'];
 
 const STORAGE_KEY = 'connection-center-demo-v2';
 const labels = { game: 'بازی', chat: 'چت', app: 'اپلیکیشن', vpn: 'VPN' };
@@ -38,11 +38,13 @@ function createItem(name, type) {
 function show(page) {
   document.querySelectorAll('.view').forEach(view => view.classList.toggle('hidden', view.id !== page));
   if (page === 'manage') render();
+  if (page === 'home') $('total-count').textContent = items.length.toLocaleString('fa-IR');
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 document.querySelectorAll('[data-page]').forEach(button => button.addEventListener('click', () => show(button.dataset.page)));
 document.querySelectorAll('[data-filter]').forEach(button => button.addEventListener('click', () => {
   activeFilter = button.dataset.filter;
+  document.querySelectorAll('[data-filter]').forEach(row => row.classList.toggle('active', row.dataset.filter === activeFilter));
   render();
 }));
 
