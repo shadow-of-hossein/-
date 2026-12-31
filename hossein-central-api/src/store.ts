@@ -2,7 +2,7 @@ import pg from "pg";
 
 const { Pool } = pg;
 export type JsonValue = unknown;
-export type AppRecord = { id: string; name: string; createdAt: string };
+export type AppRecord = { id: string; name: string; type: string; createdAt: string };
 
 export class RecordStore {
   private pool: pg.Pool;
@@ -10,21 +10,21 @@ export class RecordStore {
     this.pool = new Pool({ connectionString, max: 10, idleTimeoutMillis: 30_000 });
   }
   async health() { await this.pool.query("SELECT 1"); return true; }
-  async createApp(id: string, name: string, apiKeyHash: string): Promise<AppRecord> {
-    const result = await this.pool.query('INSERT INTO public.central_apps (id, name, api_key_hash) VALUES ($1, $2, $3) RETURNING id, name, created_at AS "createdAt"', [id, name, apiKeyHash]);
+  async createApp(id: string, name: string, type: string, apiKeyHash: string): Promise<AppRecord> {
+    const result = await this.pool.query('INSERT INTO public.central_apps (id, name, type, api_key_hash) VALUES ($1, $2, $3, $4) RETURNING id, name, type, created_at AS "createdAt"', [id, name, type, apiKeyHash]);
     return result.rows[0] as AppRecord;
   }
   async listApps(): Promise<AppRecord[]> {
-    const result = await this.pool.query('SELECT id, name, created_at AS "createdAt" FROM public.central_apps WHERE revoked_at IS NULL ORDER BY created_at DESC');
+    const result = await this.pool.query('SELECT id, name, type, created_at AS "createdAt" FROM public.central_apps WHERE revoked_at IS NULL ORDER BY created_at DESC');
     return result.rows as AppRecord[];
   }
   async findAppByKeyHash(apiKeyHash: string): Promise<AppRecord | null> {
-    const result = await this.pool.query('SELECT id, name, created_at AS "createdAt" FROM public.central_apps WHERE api_key_hash=$1 AND revoked_at IS NULL LIMIT 1', [apiKeyHash]);
+    const result = await this.pool.query('SELECT id, name, type, created_at AS "createdAt" FROM public.central_apps WHERE api_key_hash=$1 AND revoked_at IS NULL LIMIT 1', [apiKeyHash]);
     return (result.rows[0] as AppRecord | undefined) ?? null;
   }
   async renameApp(id: string, name: string) {
     const result = await this.pool.query(
-      'UPDATE public.central_apps SET name=$2 WHERE id=$1 AND revoked_at IS NULL RETURNING id, name, created_at AS "createdAt"',
+      'UPDATE public.central_apps SET name=$2 WHERE id=$1 AND revoked_at IS NULL RETURNING id, name, type, created_at AS "createdAt"',
       [id, name]
     );
     return (result.rows[0] as AppRecord | undefined) ?? null;
