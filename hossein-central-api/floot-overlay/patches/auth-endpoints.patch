@@ -1,0 +1,54 @@
+*** Begin Patch
+*** Update File: endpoints/auth/oauth_authorize_GET.ts
+@@
+ import { getOAuthProvider } from "../../helpers/getOAuthProvider";
++import { oauthStatePayload } from "../../helpers/oauthStatePayload";
+@@
+-      validatedProvider = schema.parse({ provider });
++      validatedProvider = schema.parse({
++        provider,
++        email: url.searchParams.get("email") ?? undefined,
++      });
+@@
+-      oauthProvider = getOAuthProvider(validatedProvider, redirectUri);
++      oauthProvider = getOAuthProvider(validatedProvider.provider, redirectUri);
+@@
+-          provider: validatedProvider,
++          provider: validatedProvider.provider,
+@@
+-          codeVerifier: codeVerifier || "",
++          codeVerifier: oauthStatePayload.encode(codeVerifier || "", validatedProvider.email),
+*** Update File: endpoints/auth/oauth_callback_GET.ts
+@@
+ import { getOAuthProvider } from "../../helpers/getOAuthProvider";
++import { oauthEmail } from "../../helpers/oauthEmail";
++import { oauthStatePayload } from "../../helpers/oauthStatePayload";
+@@
+     const oauthState = oauthStateResults[0];
++    const statePayload = oauthStatePayload.decode(oauthState.codeVerifier);
+@@
+-        oauthState.codeVerifier,
++        statePayload.codeVerifier,
+@@
+-          email: mappedUserData.email.trim().toLowerCase(),
++          email: oauthEmail.normalize(mappedUserData.email),
+@@
++    if (
++      statePayload.expectedEmail &&
++      !oauthEmail.matches(statePayload.expectedEmail, mappedUserData.email)
++    ) {
++      await db.deleteFrom("oauthStates").where("id", "=", oauthState.id).execute();
++      const errorMessage: OAuthErrorMessage = {
++        type: "OAUTH_ERROR",
++        provider: providerName,
++        error: {
++          message: "The signed-in Floot account does not match the email entered on the first screen.",
++          code: "email_mismatch",
++        },
++      };
++      return new Response(createOAuthPopupResponseHtml(errorMessage), {
++        status: 400,
++        headers: { "Content-Type": "text/html" },
++      });
++    }
+*** End Patch
