@@ -1,6 +1,6 @@
 CREATE TABLE IF NOT EXISTS public.central_apps (
   id text PRIMARY KEY,
-  name text NOT NULL CHECK (char_length(name) BETWEEN 1 AND 80),
+  name text NOT NULL CHECK (char_length(name) BETWEEN 1 AND 80),\n  type text NOT NULL DEFAULT 'app' CHECK (type IN ('game', 'chat', 'app', 'vpn')),
   api_key_hash text NOT NULL UNIQUE,
   created_at timestamptz NOT NULL DEFAULT now(),
   revoked_at timestamptz
