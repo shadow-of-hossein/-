@@ -51,7 +51,7 @@ POST /_api/central/admin/apps
 Authorization: Bearer <ADMIN_SESSION>
 Content-Type: application/json
 
-{"name":"My Game"}
+{"name":"My Game","type":"game"}
 ```
 کلید فقط در پاسخ ساخت نمایش داده می‌شود. آن را در تنظیمات امن برنامه خود نگه دار؛ در کد عمومی وب یا مخزن GitHub قرار نده.
 
