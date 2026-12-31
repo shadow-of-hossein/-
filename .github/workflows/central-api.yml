@@ -1,0 +1,28 @@
+name: Central API
+on:
+  push:
+    branches: [main]
+    paths:
+      - "hossein-central-api/**"
+      - ".github/workflows/central-api.yml"
+  pull_request:
+    paths:
+      - "hossein-central-api/**"
+      - ".github/workflows/central-api.yml"
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: hossein-central-api
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: hossein-central-api/package-lock.json
+      - run: npm install
+      - run: npm test
+      - run: npm run typecheck
+      - run: npm run build
