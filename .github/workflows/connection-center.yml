@@ -1,0 +1,27 @@
+name: Connection Center checks
+
+on:
+  push:
+    paths:
+      - "connection-center/**"
+      - ".github/workflows/connection-center.yml"
+  pull_request:
+    paths:
+      - "connection-center/**"
+      - ".github/workflows/connection-center.yml"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: connection-center
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm test
+      - run: node --check src/records.js
+      - run: node --check src/server.js
+      - run: node --check web/app.js
