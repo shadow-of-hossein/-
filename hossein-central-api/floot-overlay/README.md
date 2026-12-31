@@ -1,11 +1,10 @@
 # Floot Central API source overlay
 
-This directory mirrors the application files changed in the active Floot project so the GitHub repository retains a reviewable source snapshot.
+This directory documents the Floot-native implementation that is active in the **Hossein Central API** project. It is not a full export of the Floot project; the runtime source remains in Floot, while this manifest records the overlay paths and architecture for review.
 
-- Active Floot project: **Hossein Central API**
 - Published app: https://serverapi88886.floot.app
 - Runtime database/authentication: the existing Floot-managed PostgreSQL database and Floot OAuth resources.
-- These files are an overlay on the Floot project, not a standalone Node application. Framework helpers such as the database/session implementation remain provided by Floot and are intentionally not duplicated here.
+- The legacy Node/Postgres prototype in the parent folder is not the deployment path.
 
 ## Architecture
 - Email-first login, with the entered address checked against the verified Floot OAuth email.
@@ -15,4 +14,8 @@ This directory mirrors the application files changed in the active Floot project
 - Public data API: /_api/central/data
 - Dedicated static IP is not exposed or guaranteed by the current Floot hosting setup.
 
-Do not deploy the legacy Node/Postgres prototype in the parent folder. Do not copy secrets or OAuth credentials into GitHub.
+## Source files changed in the Floot project
+See [SOURCE-MANIFEST.md](./SOURCE-MANIFEST.md). The full Floot project scaffold and shared framework helpers remain managed by Floot; no OAuth credentials or API secrets are stored in this repository.
+
+## Limits
+Floot OAuth identifies the user to this app; it does not grant permission to create or manage separate Floot projects inside arbitrary visitors' accounts. The backend spaces are isolated namespaces in this app's database, not independent Floot projects.
