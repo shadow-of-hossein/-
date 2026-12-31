@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090e18">
+<title>Project Runner | مرکز اجرای پروژه‌ها</title>
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
+<header class="topbar">
+  <a class="brand" href="./index.html"><span class="brand-mark">⌘</span><span><b>PROJECT RUNNER</b><small>مرکز اجرای پروژه‌ها</small></span></a>
+  <a class="repo-link" href="https://github.com/shadow-of-hossein/-" target="_blank" rel="noreferrer">مخزن GitHub ↗</a>
+</header>
+<main class="wrap">
+  <section class="hero">
+    <div class="hero-copy"><span class="kicker">FULL PROJECT ENVIRONMENT</span><h1>پروژه را کامل اجرا کن،<br><em>نه فقط فایل HTML را.</em></h1>
+    <p>هر پوشه از مخزن را با فایل‌ها، وابستگی‌ها و اسکریپت‌های خودش در محیط توسعه اجرا کن.</p>
+    <div class="hero-actions"><button id="refresh" class="button primary">↻ بروزرسانی مخزن</button><span id="repo-status" class="status">در حال اتصال به GitHub…</span></div></div>
+    <div class="hero-graphic" aria-hidden="true"><div class="ring ring-one"></div><div class="ring ring-two"></div><div class="terminal"><span>›_</span><i></i><i></i><i></i></div></div>
+  </section>
+  <section class="toolbar"><div><span class="kicker">WORKSPACE</span><h2>پروژه‌های مخزن</h2><p>پوشه‌ای را انتخاب کن تا محیط کامل آن باز شود.</p></div><label class="search"><span>⌕</span><input id="search" type="search" placeholder="جست‌وجوی پروژه…"></label></section>
+  <section id="projects" class="grid"><div class="loading">در حال خواندن ساختار مخزن…</div></section>
+  <section class="notice"><span>ⓘ</span><div><b>نحوه اجرا</b><p>پروژه‌های وب و Node.js سازگار، در محیط توسعه مرورگری اجرا می‌شوند. پروژه‌هایی که به سرویس‌های خارجی، دیتابیس واقعی یا سرور اختصاصی نیاز دارند، همچنان باید آن سرویس‌ها را جداگانه پیکربندی کنند.</p></div></section>
+</main>
+<footer>GitHub is the source of truth · Project Runner</footer>
+<script src="./app.js" defer></script>
+</body></html>
