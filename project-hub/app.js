@@ -46,7 +46,7 @@ async function run(name){
     var baseUrl=new URL(entry.path.slice(0,entry.path.lastIndexOf("/")+1),raw).href;
     var base='<base href="'+baseUrl+'">';
     var monitor='<script>window.addEventListener("error",function(e){parent.postMessage({__hotEditPreviewError:true,message:e.message||"JavaScript error"},"*");});window.addEventListener("unhandledrejection",function(e){parent.postMessage({__hotEditPreviewError:true,message:String(e.reason||"Unhandled promise rejection")},"*");});<\/script>';
-    if(/<base\b[^>]*>/i.test(src))src=src.replace(/<base\b[^>]*>/i,base);
+    if(/<base\b[^>]*>/i.test(src))src=src.replace(/<base\b[^>]*>/i,base+monitor);
     else if(/<head[^>]*>/i.test(src))src=src.replace(/<head[^>]*>/i,function(h){return h+base+monitor;});
     else src='<!doctype html><html><head><meta charset="utf-8">'+base+monitor+'</head><body>'+src+'</body></html>';
     $("ppath").textContent=entry.path;
