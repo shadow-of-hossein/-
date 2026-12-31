@@ -12,21 +12,21 @@
   <main class="shell">
     <header class="topbar">
       <div class="brand"><div class="brand-mark">◈</div><div><span class="eyebrow">HOSSEIN • CONTROL CENTER</span><h1>مرکز ارتباطات</h1></div></div>
-      <span class="demo-pill">نسخه نمایشی</span>
+      <span class="demo-pill">نسخه آزمایشی</span>
     </header>
 
     <section id="home" class="view">
       <div class="hero">
         <span class="eyebrow">CONNECTION WORKSPACE</span>
         <h2>ارتباط‌های پروژه‌هایت را از یک‌جا مدیریت کن.</h2>
-        <p>برای هر پروژه یک ورودی مستقل بساز و بعداً سرور و سرویس واقعی آن را متصل کن.</p>
+        <p>برای هر پروژه یک شناسه و کلید جداگانه بساز؛ مدیریت و نسخه پشتیبان همه ارتباط‌ها از همین‌جا انجام می‌شود.</p>
         <div class="hero-stats"><strong id="total-count">۰</strong><span>ارتباط ثبت‌شده روی این دستگاه</span></div>
       </div>
       <div class="action-grid">
         <button class="action-card" data-page="create"><span class="action-icon">＋</span><b>ساخت ارتباط جدید</b><small>ایجاد یک شناسه مستقل برای پروژه</small></button>
         <button class="action-card" data-page="manage"><span class="action-icon">▤</span><b>مدیریت ارتباط‌ها</b><small>مشاهده، ویرایش یا حذف ارتباط‌ها</small></button>
       </div>
-      <aside class="info-panel"><span class="info-icon">ⓘ</span><div><b>وضعیت زیرساخت</b><p>این نسخه، رابط و مدیریت محلی را اجرا می‌کند. هنوز به حساب کاربری، دیتابیس مرکزی یا ارائه‌دهنده VPS متصل نیست؛ بنابراین IP و وضعیت آنلاین واقعی نمایش داده نمی‌شود. هیچ سرور یا هزینه‌ای بدون تأیید ایجاد نخواهد شد.</p></div></aside>
+      <aside class="info-panel"><span class="info-icon">ⓘ</span><div><b>وضعیت زیرساخت</b><p>اطلاعات فعلاً روی همین مرورگر ذخیره می‌شود. اتصال به حساب کاربری، دیتابیس مشترک و تخصیص IP واقعی هنوز راه‌اندازی نشده است. برای انتقال اطلاعات بین دستگاه‌ها از نسخه پشتیبان استفاده کن.</p></div></aside>
     </section>
 
     <section id="create" class="view hidden">
@@ -49,13 +49,15 @@
     <section id="manage" class="view hidden">
       <button class="back" data-page="home">← بازگشت به خانه</button>
       <div class="section-head"><span class="eyebrow">YOUR CONNECTIONS</span><h2>مدیریت ارتباط‌ها</h2><p>دسته موردنظر را انتخاب کن تا ارتباط‌های آن نمایش داده شوند.</p></div>
+      <div class="manage-tools"><input id="record-search" class="text-input" type="search" placeholder="جست‌وجو در نام یا شناسه..." autocomplete="off"><div class="backup-actions"><button id="export-backup" class="secondary" type="button">خروجی پشتیبان</button><button id="import-backup" class="secondary" type="button">بازیابی پشتیبان</button><input id="backup-file" type="file" accept="application/json,.json" hidden></div></div>
       <div class="category-grid">
+        <button class="category-card active" data-filter="all"><span class="cat-icon">▦</span><b>همه</b><span class="count" id="count-all">۰</span></button>
         <button class="category-card" data-filter="game"><span class="cat-icon">🎮</span><b>بازی</b><span class="count" id="count-game">۰</span></button>
         <button class="category-card" data-filter="chat"><span class="cat-icon">💬</span><b>چت</b><span class="count" id="count-chat">۰</span></button>
         <button class="category-card" data-filter="app"><span class="cat-icon">▣</span><b>اپلیکیشن</b><span class="count" id="count-app">۰</span></button>
         <button class="category-card" data-filter="vpn"><span class="cat-icon">◈</span><b>VPN</b><span class="count" id="count-vpn">۰</span></button>
       </div>
-      <div class="list-head"><h3 id="records-title">یک دسته را انتخاب کن</h3></div>
+      <div class="list-head"><h3 id="records-title">همه ارتباط‌ها</h3><span id="visible-count" class="visible-count"></span></div>
       <div id="records" class="records"></div>
     </section>
     <footer>اتصال امن • شناسه مستقل برای هر پروژه</footer>
