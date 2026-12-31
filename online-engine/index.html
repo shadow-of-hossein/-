@@ -24,7 +24,27 @@
 
     <div id="notice" class="notice" hidden></div>
 
-    <section class="config-panel panel">
+
+    <section id="auth-view" class="auth-layout">
+      <div class="auth-aside">
+        <span class="section-kicker">OWNER ACCESS</span>
+        <h2>فضای توسعه‌ات<br>از اینجا شروع می‌شود.</h2>
+        <p>ایمیلت را وارد کن. اگر قبلاً حساب ساخته‌ای وارد می‌شوی؛ در غیر این صورت حساب جدید برایت ساخته می‌شود.</p>
+        <div class="security-note"><span>⌑</span><div><b>ورود امن با ایمیل</b><small>لینک ورود یک‌بارمصرف به ایمیلت ارسال می‌شود.</small></div></div>
+      </div>
+      <div class="auth-card panel">
+        <span class="section-kicker">SIGN IN / SIGN UP</span>
+        <h2>ورود به فضای توسعه</h2>
+        <p class="muted-copy">بدون رمز عبور؛ فقط ایمیل خودت را وارد کن.</p>
+        <form id="auth-form">
+          <label>آدرس ایمیل<input id="email" type="email" placeholder="you@example.com" required autocomplete="email" inputmode="email"></label>
+          <button id="auth-submit" class="button primary full" type="submit">ادامه با ایمیل</button>
+          <p class="auth-footnote">اگر حسابی با این ایمیل وجود نداشته باشد، پس از تأیید ایمیل حساب جدید ساخته می‌شود.</p>
+        </form>
+      </div>
+    </section>
+
+    <section id="dashboard-view" hidden>\n      <section class="config-panel panel">
       <div class="panel-heading"><div><span class="section-kicker">01 / BACKEND</span><h2>تنظیم اتصال مرکزی</h2></div><span id="config-status" class="status-pill">نیازمند تنظیم</span></div>
       <p class="muted-copy">آدرس پروژه Supabase و کلید عمومی آن را یک‌بار وارد کن. این دو مقدار محرمانه نیستند و برای ساخت کد اتصال پروژه‌ها استفاده می‌شوند.</p>
       <form id="config-form" class="config-grid">
@@ -32,28 +52,8 @@
         <label>کلید عمومی Supabase<input id="publishable-key" type="password" placeholder="sb_publishable_..." required autocomplete="off"></label>
         <button class="button primary" type="submit">ذخیره تنظیمات</button>
       </form>
-    </section>
-
-    <section id="auth-view" class="auth-layout">
-      <div class="auth-aside">
-        <span class="section-kicker">02 / OWNER ACCOUNT</span>
-        <h2>فضای توسعه<br>خودت را بساز.</h2>
-        <p>حساب مالک برای مدیریت پروژه‌هاست. بازیکنان و کاربران برنامه‌ها نیازی به ورود به این پنل ندارند.</p>
-        <div class="security-note"><span>⌑</span><div><b>کلید خصوصی امن</b><small>فقط روی سرور ذخیره می‌شود و در کد بازی قرار نمی‌گیرد.</small></div></div>
-      </div>
-      <div class="auth-card panel">
-        <div class="auth-tabs"><button id="signin-tab" class="active" type="button">ورود</button><button id="signup-tab" type="button">ثبت‌نام</button></div>
-        <h2>ورود به پنل</h2>
-        <p id="auth-mode-hint" class="muted-copy">با حساب مدیریتی Online Engine وارد شو.</p>
-        <form id="auth-form">
-          <label>ایمیل<input id="email" type="email" placeholder="you@example.com" required autocomplete="email"></label>
-          <label>رمز عبور<input id="password" type="password" placeholder="حداقل ۶ نویسه" minlength="6" required autocomplete="current-password"></label>
-          <button id="auth-submit" class="button primary full" type="submit">ورود به پنل</button>
-        </form>
-      </div>
-    </section>
-
-    <section id="dashboard-view" hidden>
+      </section
+\n
       <div class="dashboard-head"><div><span class="section-kicker">OWNER DASHBOARD</span><h2>پروژه‌های من</h2><p id="user-email" class="muted-copy"></p></div><button id="signout" class="button ghost">خروج</button></div>
       <div class="stats-row">
         <div class="stat-card panel"><span>پروژه‌های فعال</span><strong id="project-count">0</strong><small>در فضای اختصاصی تو</small></div>
