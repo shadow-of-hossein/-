@@ -5,10 +5,7 @@
 +import { oauthStatePayload } from "../../helpers/oauthStatePayload";
 @@
 -      validatedProvider = schema.parse({ provider });
-+      validatedProvider = schema.parse({
-+        provider,
-+        email: url.searchParams.get("email") ?? undefined,
-+      });
++      validatedProvider = schema.parse({ provider, email: url.searchParams.get("email") ?? undefined });
 @@
 -      oauthProvider = getOAuthProvider(validatedProvider, redirectUri);
 +      oauthProvider = getOAuthProvider(validatedProvider.provider, redirectUri);
@@ -33,10 +30,7 @@
 -          email: mappedUserData.email.trim().toLowerCase(),
 +          email: oauthEmail.normalize(mappedUserData.email),
 @@
-+    if (
-+      statePayload.expectedEmail &&
-+      !oauthEmail.matches(statePayload.expectedEmail, mappedUserData.email)
-+    ) {
++    if (statePayload.expectedEmail && !oauthEmail.matches(statePayload.expectedEmail, mappedUserData.email)) {
 +      await db.deleteFrom("oauthStates").where("id", "=", oauthState.id).execute();
 +      const errorMessage: OAuthErrorMessage = {
 +        type: "OAUTH_ERROR",
