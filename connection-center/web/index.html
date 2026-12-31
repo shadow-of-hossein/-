@@ -12,16 +12,25 @@
   <main class="shell">
     <header class="topbar">
       <div class="brand"><div class="brand-mark">◈</div><div><span class="eyebrow">HOSSEIN • CONTROL CENTER</span><h1>مرکز ارتباطات</h1></div></div>
-      <span class="demo-pill">نسخه آزمایشی</span>
+      <span class="demo-pill">مدیریت API</span>
     </header>
 
     <section id="home" class="view">
+      <section class="api-connect-panel">
+        <div class="api-connect-heading"><div><span class="eyebrow">CENTRAL API</span><h2>اتصال به بک‌اند مرکزی</h2><p>برای ساخت و مدیریت کلیدهای واقعی، آدرس API و رمز مدیر را وارد کن.</p></div><span id="connection-indicator" class="connection-indicator">متصل نیست</span></div>
+        <form id="connect-form" class="connect-form">
+          <label><span>آدرس API</span><input id="api-url" class="text-input" type="url" placeholder="https://your-api-domain.com" autocomplete="url" required></label>
+          <label><span>رمز مدیر</span><input id="admin-password" class="text-input" type="password" placeholder="رمز تنظیم‌شده در سرور" autocomplete="current-password" required></label>
+          <button class="primary" type="submit">اتصال امن</button>
+        </form>
+        <p id="connection-status" class="connection-status">پس از اتصال، اطلاعات از دیتابیس مشترک خوانده می‌شود؛ دیگر روی مرورگر ذخیره نخواهد شد.</p>
+      </section>
       <div class="hero">
         <div class="hero-copy">
           <span class="eyebrow">CONNECTION WORKSPACE</span>
           <h2>تمام ارتباط‌های پروژه‌ها، <em>یک‌جا و منظم.</em></h2>
           <p>برای هر پروژه یک شناسه مستقل بساز، دسته‌بندی کن و تنظیمات ارتباط‌ها را از یک داشبورد مدیریت کن.</p>
-          <div class="hero-stats"><strong id="total-count">۰</strong><span>ارتباط ثبت‌شده روی این دستگاه</span></div>
+          <div class="hero-stats"><strong id="total-count">۰</strong><span>اپلیکیشن ثبت‌شده در سرور</span></div>
         </div>
         <div class="hero-art" aria-hidden="true"><div class="orbit"></div><div class="core"><span>◈</span></div></div>
       </div>
@@ -52,7 +61,7 @@
     <section id="manage" class="view hidden">
       <button class="back" data-page="home">← بازگشت به خانه</button>
       <div class="section-head"><span class="eyebrow">YOUR CONNECTIONS</span><h2>مدیریت ارتباط‌ها</h2><p>دسته موردنظر را انتخاب کن تا ارتباط‌های آن نمایش داده شوند.</p></div>
-      <div class="manage-tools"><input id="record-search" class="text-input" type="search" placeholder="جست‌وجو در نام یا شناسه..." autocomplete="off"><div class="backup-actions"><button id="export-backup" class="secondary" type="button">خروجی پشتیبان</button><button id="import-backup" class="secondary" type="button">بازیابی پشتیبان</button><input id="backup-file" type="file" accept="application/json,.json" hidden></div></div>
+      <div class="manage-tools"><input id="record-search" class="text-input" type="search" placeholder="جست‌وجو در نام یا شناسه..." autocomplete="off"><div class="backup-actions"><button id="refresh-apps" class="secondary" type="button">بروزرسانی فهرست</button><button id="export-backup" class="secondary" type="button">خروجی فهرست</button></div></div>
       <div class="category-grid">
         <button class="category-card active" data-filter="all"><span class="cat-icon">▦</span><b>همه</b><span class="count" id="count-all">۰</span></button>
         <button class="category-card" data-filter="game"><span class="cat-icon">🎮</span><b>بازی</b><span class="count" id="count-game">۰</span></button>
@@ -74,7 +83,7 @@
       <div class="dialog-actions"><button class="secondary" value="cancel">انصراف</button><button class="primary" id="save-edit" value="default">ذخیره تغییرات</button></div>
     </form>
   </dialog>
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <dialog id="key-dialog"><form method="dialog"><h3>کلید API ساخته شد</h3><p class="key-warning">این کلید فقط همین یک‌بار نمایش داده می‌شود. آن را در جای امن ذخیره کن.</p><input id="new-api-key" class="text-input" type="text" readonly><div class="dialog-actions"><button id="copy-new-key" class="secondary" type="button">کپی کلید</button><button class="primary" value="close">متوجه شدم</button></div></form></dialog>\n  <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script type="module" src="./app.js"></script>
 </body>
 </html>
