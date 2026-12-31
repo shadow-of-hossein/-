@@ -1,0 +1,5 @@
+{
+  "installDependencies": false,
+  "startCommand": "npm run serve",
+  "compileTrigger": "save"
+}
