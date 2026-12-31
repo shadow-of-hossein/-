@@ -1,0 +1,36 @@
+name: Bump Hot Edit version
+on:
+  push:
+    branches:
+      - main
+permissions:
+  contents: write
+jobs:
+  bump-version:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Increment patch version
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const path = 'floot.config.json';
+          const config = JSON.parse(fs.readFileSync(path, 'utf8'));
+          const parts = String(config.version || '1.0.0').split('.').map(Number);
+          while (parts.length < 3) parts.push(0);
+          parts[2] = (parts[2] || 0) + 1;
+          config.version = parts.join('.');
+          fs.writeFileSync(path, JSON.stringify(config, null, 2) + '\n');
+          console.log('Version bumped to', config.version);
+          NODE
+      - name: Commit version
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add floot.config.json
+          git commit -m "chore: bump Hot Edit version [skip ci]" || exit 0
+          git push
