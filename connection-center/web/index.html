@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#10131c"><title>مرکز ارتباطات</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar"><div><span class="eyebrow">HOSSEIN • CONTROL CENTER</span><h1>مرکز ارتباطات</h1><p>ساخت و مدیریت اتصال‌های مستقل پروژه‌ها</p></div><span class="demo-pill">نسخه نمایشی</span></header>
+    <section id="home" class="view">
+      <div class="hero"><div><span class="eyebrow">WORKSPACE</span><h2>چه کاری می‌خوای انجام بدی؟</h2><p>هر سرویس شناسه و کلید اختصاصی خودش را دارد.</p></div></div>
+      <div class="actions"><button class="action-card" data-page="create"><span class="symbol">＋</span><b>ساخت ارتباط جدید</b><small>برای یک پروژه تازه</small></button><button class="action-card" data-page="manage"><span class="symbol">▤</span><b>مدیریت ارتباط‌ها</b><small>مشاهده و کنترل سرویس‌ها</small></button></div>
+      <div class="notice"><b>اتصال واقعی هنوز فعال نیست</b><span>این نسخه فقط پنل و ثبت محلی را آزمایش می‌کند. IP و وضعیت آنلاین پس از اتصال امن به ارائه‌دهنده VPS و راه‌اندازی سرور واقعی نمایش داده می‌شود.</span></div>
+    </section>
+    <section id="create" class="view hidden">
+      <button class="back" data-page="home">← بازگشت</button><div class="section-head"><span class="eyebrow">NEW CONNECTION</span><h2>ساخت ارتباط</h2><p>نوع سرویس و نامی که در پنل نمایش داده می‌شود را انتخاب کن.</p></div>
+      <form id="create-form" class="panel"><label>نوع ارتباط</label><div class="type-grid"><label class="type-option"><input type="radio" name="type" value="game" checked><span>🎮</span><b>بازی</b></label><label class="type-option"><input type="radio" name="type" value="chat"><span>💬</span><b>چت</b></label><label class="type-option"><input type="radio" name="type" value="app"><span>▣</span><b>اپلیکیشن</b></label><label class="type-option"><input type="radio" name="type" value="vpn"><span>◈</span><b>VPN</b></label></div><label for="service-name">نام پروژه</label><input id="service-name" maxlength="80" placeholder="مثلاً بازی جنگجو" required><button class="primary" type="submit">ساخت ارتباط اختصاصی</button></form>
+    </section>
+    <section id="manage" class="view hidden">
+      <button class="back" data-page="home">← بازگشت</button><div class="section-head"><span class="eyebrow">YOUR CONNECTIONS</span><h2>مدیریت ارتباط‌ها</h2><p>هر دسته را باز کن تا اتصال‌های همان بخش را ببینی.</p></div>
+      <div class="category-list"><button class="category-row" data-filter="game">🎮 <b>بازی</b><span id="count-game">۰</span><i>←</i></button><button class="category-row" data-filter="chat">💬 <b>چت</b><span id="count-chat">۰</span><i>←</i></button><button class="category-row" data-filter="app">▣ <b>اپلیکیشن</b><span id="count-app">۰</span><i>←</i></button><button class="category-row" data-filter="vpn">◈ <b>VPN</b><span id="count-vpn">۰</span><i>←</i></button></div>
+      <div id="records" class="records"></div>
+    </section>
+    <footer>اتصال امن • شناسه مستقل برای هر پروژه</footer>
+  </main>
+  <dialog id="edit-dialog"><form method="dialog" id="edit-form"><h3>ویرایش نام</h3><input id="edit-name" maxlength="80" required><input id="edit-id" type="hidden"><div class="dialog-actions"><button class="secondary" value="cancel">انصراف</button><button class="primary" id="save-edit" value="default">ذخیره</button></div></form></dialog>
+  <script type="module" src="./app.js"></script>
+</body></html>
