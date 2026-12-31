@@ -1,0 +1,3 @@
+/* Append to pages/_index.module.css */
+.backendActions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.loading{min-height:70vh;display:grid;place-items:center;color:var(--muted-foreground);font-size:13px}
