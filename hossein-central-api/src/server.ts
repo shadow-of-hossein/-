@@ -119,9 +119,15 @@ const server = createServer(async (req, res) => {
         const app = await store.createApp(id, name, hashApiKey(apiKey));
         return send(req, res, 201, { ok: true, app, apiKey, warning: "این کلید فقط همین یک‌بار نمایش داده می‌شود." });
       }
-      const revokeMatch = url.pathname.match(/^\/_api\/central\/admin\/apps\/([A-Za-z0-9_-]+)$/);
-      if (req.method === "DELETE" && revokeMatch) {
-        const revoked = await store.revokeApp(revokeMatch[1]);
+      const appMatch = url.pathname.match(/^\\/_api\\/central\\/admin\\/apps\\/([A-Za-z0-9_-]+)$/);
+      if (req.method === "PATCH" && appMatch) {
+        const input = await readBody(req);
+        const name = text(input.name, "name", 80);
+        const app = await store.renameApp(appMatch[1], name);
+        return send(req, res, app ? 200 : 404, { ok: Boolean(app), app });
+      }
+      if (req.method === "DELETE" && appMatch) {
+        const revoked = await store.revokeApp(appMatch[1]);
         return send(req, res, revoked ? 200 : 404, { ok: true, revoked });
       }
       return send(req, res, 404, { ok: false, error: "not_found" });
