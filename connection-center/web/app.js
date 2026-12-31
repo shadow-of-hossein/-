@@ -1,8 +1,6 @@
-import { parseBackup, serializeBackup } from './backup.js';
-
 const CONNECTION_TYPES = ['game', 'chat', 'app', 'vpn'];
-const STORAGE_KEY = 'connection-center-demo-v2';
-const labels = { game: 'بازی', chat: 'چت', app: 'اپلیکیشن', vpn: 'VPN' };
+const STORAGE_KEY = 'connection-center-demo-v3';
+const labels = { all: 'همه ارتباط‌ها', game: 'بازی', chat: 'چت', app: 'اپلیکیشن', vpn: 'VPN' };
 const icons = { game: '🎮', chat: '💬', app: '▣', vpn: '◈' };
 let memoryItems = [];
 let activeFilter = 'all';
@@ -15,16 +13,17 @@ function load() {
     const value = localStorage.getItem(STORAGE_KEY);
     if (!value) return [];
     const parsed = JSON.parse(value);
-    return Array.isArray(parsed) ? parsed.filter(isSafeRecord) : [];
+    return Array.isArray(parsed) ? parsed.filter(isValidItem) : [];
   } catch { return memoryItems; }
-}
-function isSafeRecord(item) {
-  return item && typeof item === 'object' && typeof item.id === 'string'
-    && typeof item.name === 'string' && CONNECTION_TYPES.includes(item.type);
 }
 function save() {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); }
   catch { memoryItems = items; }
+}
+function isValidItem(item) {
+  return !!item && typeof item.id === 'string' && typeof item.name === 'string' &&
+    item.name.trim().length > 0 && item.name.length <= 80 && CONNECTION_TYPES.includes(item.type) &&
+    typeof item.clientSecret === 'string';
 }
 function makeSecret() {
   const bytes = new Uint8Array(24);
@@ -35,11 +34,9 @@ function createItem(name, type) {
   const cleanName = name.trim();
   if (!cleanName || cleanName.length > 80) throw new Error('نام باید بین ۱ تا ۸۰ نویسه باشد.');
   if (!CONNECTION_TYPES.includes(type)) throw new Error('نوع ارتباط معتبر نیست.');
-  return {
-    id: crypto.randomUUID(), name: cleanName, type,
-    status: 'pending_provider', publicIp: null, endpoint: null,
-    clientSecret: makeSecret(), clientCount: 0, createdAt: new Date().toISOString()
-  };
+  return { id: crypto.randomUUID(), name: cleanName, type, status: 'pending_provider',
+    publicIp: null, endpoint: null, clientSecret: makeSecret(), clientCount: 0,
+    createdAt: new Date().toISOString() };
 }
 function show(page) {
   document.querySelectorAll('.view').forEach(view => view.classList.toggle('hidden', view.id !== page));
@@ -53,10 +50,7 @@ document.querySelectorAll('[data-filter]').forEach(button => button.addEventList
   document.querySelectorAll('[data-filter]').forEach(row => row.classList.toggle('active', row.dataset.filter === activeFilter));
   render();
 }));
-$('record-search').addEventListener('input', event => {
-  searchTerm = event.target.value.trim().toLocaleLowerCase();
-  render();
-});
+
 $('create-form').addEventListener('submit', event => {
   event.preventDefault();
   try {
@@ -71,6 +65,11 @@ $('create-form').addEventListener('submit', event => {
   } catch (error) { toast(error.message, true); }
 });
 
+$('record-search').addEventListener('input', event => {
+  searchTerm = event.target.value.trim().toLocaleLowerCase();
+  render();
+});
+
 function render() {
   for (const type of CONNECTION_TYPES) {
     $('count-' + type).textContent = items.filter(item => item.type === type).length.toLocaleString('fa-IR');
@@ -79,15 +78,12 @@ function render() {
   $('total-count').textContent = items.length.toLocaleString('fa-IR');
   const list = $('records');
   list.replaceChildren();
-  const filtered = items.filter(item => {
-    const matchesType = activeFilter === 'all' || item.type === activeFilter;
-    const haystack = (item.name + ' ' + item.id).toLocaleLowerCase();
-    return matchesType && (!searchTerm || haystack.includes(searchTerm));
-  });
-  $('records-title').textContent = activeFilter === 'all' ? 'همه ارتباط‌ها' : labels[activeFilter];
+  $('records-title').textContent = labels[activeFilter] || labels.all;
+  const filtered = items.filter(item => (activeFilter === 'all' || item.type === activeFilter) &&
+    (item.name.toLocaleLowerCase().includes(searchTerm) || item.id.toLocaleLowerCase().includes(searchTerm)));
   $('visible-count').textContent = filtered.length.toLocaleString('fa-IR') + ' مورد';
   if (!filtered.length) {
-    list.append(emptyState(searchTerm ? 'نتیجه‌ای برای این جست‌وجو پیدا نشد.' : 'در این دسته هنوز ارتباطی ساخته نشده است.'));
+    list.append(emptyState(searchTerm ? 'موردی با این عبارت پیدا نشد.' : 'در این بخش هنوز ارتباطی ساخته نشده است.'));
     return;
   }
   for (const item of filtered) list.append(makeCard(item));
@@ -95,10 +91,12 @@ function render() {
 function emptyState(message) {
   const el = document.createElement('div');
   el.className = 'empty';
-  el.innerHTML = '<span class="empty-icon">◇</span>';
+  const icon = document.createElement('span');
+  icon.className = 'empty-icon';
+  icon.textContent = '◇';
   const p = document.createElement('p');
   p.textContent = message;
-  el.append(p);
+  el.append(icon, p);
   return el;
 }
 function makeCard(item) {
@@ -123,7 +121,8 @@ function makeCard(item) {
   details.append(detail('شناسه', item.id), detail('IP عمومی', 'هنوز تخصیص داده نشده'), detail('کاربران فعال', '—'));
   const actions = document.createElement('div');
   actions.className = 'record-actions';
-  actions.append(action('کپی شناسه', () => copy(item.id)), action('کپی کلید آزمایشی', () => copy(item.clientSecret)), action('ویرایش نام', () => edit(item)), action('حذف', () => remove(item), true));
+  actions.append(action('کپی کلید آزمایشی', () => copy(item.clientSecret)),
+    action('ویرایش نام', () => edit(item)), action('حذف', () => remove(item), true));
   card.append(head, details, actions);
   return card;
 }
@@ -148,7 +147,7 @@ function action(label, callback, danger = false) {
 async function copy(value) {
   try {
     await navigator.clipboard.writeText(value);
-    toast('کپی شد.');
+    toast('کلید آزمایشی کپی شد.');
   } catch {
     const input = document.createElement('textarea');
     input.value = value;
@@ -158,7 +157,7 @@ async function copy(value) {
     input.select();
     const ok = document.execCommand('copy');
     input.remove();
-    toast(ok ? 'کپی شد.' : 'کپی در این مرورگر پشتیبانی نمی‌شود.', !ok);
+    toast(ok ? 'کلید آزمایشی کپی شد.' : 'کپی در این مرورگر پشتیبانی نمی‌شود.', !ok);
   }
 }
 function edit(item) {
@@ -187,34 +186,35 @@ function remove(item) {
   toast('ارتباط حذف شد.');
 }
 $('export-backup').addEventListener('click', () => {
-  try {
-    const blob = new Blob([serializeBackup(items)], { type: 'application/json;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = 'connection-center-backup.json';
-    link.click();
-    URL.revokeObjectURL(url);
-    toast('نسخه پشتیبان آماده شد.');
-  } catch (error) { toast(error.message, true); }
+  const payload = { schemaVersion: 1, exportedAt: new Date().toISOString(), items };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'connection-center-backup.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  toast('نسخه پشتیبان دریافت شد.');
 });
 $('import-backup').addEventListener('click', () => $('backup-file').click());
 $('backup-file').addEventListener('change', async event => {
   const file = event.target.files?.[0];
-  event.target.value = '';
   if (!file) return;
-  if (file.size > 2_000_000) return toast('حجم فایل پشتیبان نباید بیشتر از ۲ مگابایت باشد.', true);
   try {
-    const imported = parseBackup(await file.text());
-    const existing = new Set(items.map(item => item.id));
-    const fresh = imported.filter(item => !existing.has(item.id));
-    items = [...fresh, ...items];
+    if (file.size > 2 * 1024 * 1024) throw new Error('حجم فایل پشتیبان بیشتر از ۲ مگابایت است.');
+    const parsed = JSON.parse(await file.text());
+    if (parsed?.schemaVersion !== 1 || !Array.isArray(parsed.items) || !parsed.items.every(isValidItem)) {
+      throw new Error('ساختار فایل پشتیبان معتبر نیست.');
+    }
+    if (!confirm('اطلاعات فعلی با ' + parsed.items.length + ' ارتباط جایگزین شود؟')) return;
+    items = parsed.items;
     save();
     activeFilter = 'all';
     document.querySelectorAll('[data-filter]').forEach(row => row.classList.toggle('active', row.dataset.filter === 'all'));
     render();
-    toast(fresh.length.toLocaleString('fa-IR') + ' ارتباط بازیابی شد.');
-  } catch (error) { toast(error.message || 'بازیابی انجام نشد.', true); }
+    toast('نسخه پشتیبان بازیابی شد.');
+  } catch (error) { toast(error.message || 'خواندن فایل ناموفق بود.', true); }
+  finally { event.target.value = ''; }
 });
 let toastTimer;
 function toast(message, error = false) {
