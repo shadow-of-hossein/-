@@ -110,3 +110,13 @@ grant insert, update on public.site_settings to authenticated;
 grant select, update on public.site_admins to authenticated;
 grant select, insert, update, delete on public.products to authenticated;
 grant select, insert, update on public.orders to authenticated;
+
+-- Live catalog, appearance and order-status updates.
+do $$
+begin
+  if exists (select 1 from pg_publication where pubname = 'supabase_realtime') then
+    if not exists (select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='products') then alter publication supabase_realtime add table public.products; end if;
+    if not exists (select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='site_settings') then alter publication supabase_realtime add table public.site_settings; end if;
+    if not exists (select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='orders') then alter publication supabase_realtime add table public.orders; end if;
+  end if;
+end $$;
