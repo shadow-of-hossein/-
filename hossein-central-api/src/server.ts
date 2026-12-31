@@ -114,9 +114,11 @@ const server = createServer(async (req, res) => {
       if (req.method === "POST" && url.pathname === "/_api/central/admin/apps") {
         const input = await readBody(req);
         const name = text(input.name, "name", 80);
+        const type = text(input.type, "type", 20);
+        if (!["game", "chat", "app", "vpn"].includes(type)) throw new Error("invalid_type");
         const id = "app_" + randomBytes(12).toString("hex");
         const apiKey = createApiKey();
-        const app = await store.createApp(id, name, hashApiKey(apiKey));
+        const app = await store.createApp(id, name, type, hashApiKey(apiKey));
         return send(req, res, 201, { ok: true, app, apiKey, warning: "این کلید فقط همین یک‌بار نمایش داده می‌شود." });
       }
       const appMatch = url.pathname.match(/^\\/_api\\/central\\/admin\\/apps\\/([A-Za-z0-9_-]+)$/);
