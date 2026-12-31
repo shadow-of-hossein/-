@@ -111,3 +111,17 @@ dialog h3 { margin:0; font-size:16px; }
   .demo-pill { font-size:10px; }
   h1 { font-size:20px; }
 }
+
+
+.manage-tools { display:grid; gap:10px; margin:18px 0 14px; }
+.manage-tools .text-input { min-height:44px; }
+.backup-actions { display:flex; flex-wrap:wrap; gap:8px; }
+.secondary { min-height:38px; padding:9px 13px; border:1px solid var(--line); border-radius:9px; color:#dce4ef; background:#1b2635; font-size:11px; }
+.secondary:hover { border-color:#8a7448; color:#f0d7a2; }
+.visible-count { color:var(--muted); font-size:11px; }
+.category-grid { grid-template-columns:repeat(5,minmax(0,1fr)); }
+@media(max-width:650px) {
+  .category-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .backup-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .backup-actions button { padding-inline:7px; }
+}
