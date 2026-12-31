@@ -30,6 +30,7 @@ create table if not exists public.products (
 create table if not exists public.orders (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references auth.users(id) on delete cascade,
+  customer_phone text not null default '',
   product_id uuid not null references public.products(id) on delete restrict,
   product_name text not null,
   quantity integer not null check (quantity > 0),
@@ -49,6 +50,7 @@ begin
   from public.products p where p.id = new.product_id and p.active = true;
   if not found then raise exception 'محصول در دسترس نیست'; end if;
   new.status := 'در انتظار بررسی';
+  new.customer_phone := coalesce(((select auth.jwt()) ->> 'phone'), '');
   return new;
 end;
 $$;
