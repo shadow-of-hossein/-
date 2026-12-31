@@ -29,3 +29,14 @@
 - داشبورد فقط می‌خواند و پروژه‌ها را تغییر نمی‌دهد.
 
 مخزن: https://github.com/shadow-of-hossein/-
+
+## Execution fallbacks
+
+The project preview dialog provides several ways to run or inspect a project:
+- **Internal Preview** runs a detected HTML entry file inside a sandboxed iframe.
+- **Static Preview** is offered when an HTML entry exists and opens that file through raw.githack.
+- **StackBlitz** imports the selected project folder directly from this public GitHub repository.
+- **Replit** imports the repository root; for this monorepo, select the intended project folder after import.
+- **GitHub source** remains available as a final inspection fallback.
+
+Runtime errors from the internal preview are surfaced in the dialog, where the alternate environments remain available. StackBlitz and Replit are external services and may not support every backend, dependency, or framework.
