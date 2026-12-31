@@ -3,3 +3,6 @@ verify_jwt = true
 
 [functions.engine-client]
 verify_jwt = true
+
+[functions.engine-server]
+verify_jwt = false
