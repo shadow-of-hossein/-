@@ -22,6 +22,13 @@ export class RecordStore {
     const result = await this.pool.query('SELECT id, name, created_at AS "createdAt" FROM public.central_apps WHERE api_key_hash=$1 AND revoked_at IS NULL LIMIT 1', [apiKeyHash]);
     return (result.rows[0] as AppRecord | undefined) ?? null;
   }
+  async renameApp(id: string, name: string) {
+    const result = await this.pool.query(
+      'UPDATE public.central_apps SET name=$2 WHERE id=$1 AND revoked_at IS NULL RETURNING id, name, created_at AS "createdAt"',
+      [id, name]
+    );
+    return (result.rows[0] as AppRecord | undefined) ?? null;
+  }
   async revokeApp(id: string) {
     const result = await this.pool.query('UPDATE public.central_apps SET revoked_at=now() WHERE id=$1 AND revoked_at IS NULL', [id]);
     return (result.rowCount ?? 0) > 0;
