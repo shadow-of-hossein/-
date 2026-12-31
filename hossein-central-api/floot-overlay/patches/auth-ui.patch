@@ -1,0 +1,41 @@
+*** Begin Patch
+*** Update File: components/OAuthLoginButton.tsx
+@@
+ interface OAuthLoginButtonProps {
+   provider: string;
++  email?: string;
+@@
+   provider,
++  email,
+@@
+-    const popup = await window.open(
+-      `/_api/auth/oauth_authorize?provider=${provider}`,
++    const authorizeUrl = new URL("/_api/auth/oauth_authorize", window.location.origin);
++    authorizeUrl.searchParams.set("provider", provider);
++    if (email?.trim()) authorizeUrl.searchParams.set("email", email.trim().toLowerCase());
++    const popup = await window.open(authorizeUrl.toString(),
+*** Update File: components/FlootLoginButton.tsx
+@@
+ interface FlootLoginButtonProps {
++  email?: string;
+@@
+ export const FlootLoginButton: React.FC<FlootLoginButtonProps> = ({
++  email,
+@@
+       provider="floot"
++      email={email}
+@@
+-      <span>Continue with Google</span>
++      <span aria-hidden="true">F</span>
++      <span>ادامه با حساب Floot</span>
+*** Update File: components/OAuthButtonGroup.tsx
+@@
+ interface OAuthButtonGroupProps {
++  email?: string;
+@@
+ export const OAuthButtonGroup: React.FC<OAuthButtonGroupProps> = ({
++  email,
+@@
+-      <FlootLoginButton disabled={disabled} />
++      <FlootLoginButton email={email} disabled={disabled} />
+*** End Patch

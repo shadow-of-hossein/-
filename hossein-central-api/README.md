@@ -3,6 +3,8 @@
 این پوشه نسخهٔ آزمایشی قدیمی Node.js/PostgreSQL است و مسیر استقرار فعلی پروژه نیست. آن را روی VPS یا دیتابیس خارجی راه‌اندازی نکن؛ این مسیر با معماری رایگانِ مبتنی بر منابع موجود Floot جایگزین شده است.
 
 ## مسیر فعال
+
+کدهای افزوده‌شدهٔ Floot در [floot-overlay](./floot-overlay/README.md) و فهرست فایل‌ها در [SOURCE-MANIFEST](./floot-overlay/SOURCE-MANIFEST.md) ثبت شده‌اند.
 - برنامهٔ اصلی: https://serverapi88886.floot.app
 - ورود با Floot OAuth و تطبیق ایمیل تأییدشده انجام می‌شود.
 - دیتابیس PostgreSQL مدیریت‌شدهٔ خود Floot استفاده می‌شود.
