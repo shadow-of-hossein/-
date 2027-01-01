@@ -65,7 +65,7 @@ $("profileSave").onclick=async()=>{
  if(normalizePhone($("profilePhone").value)!==normalizePhone(user.phone||"")){$("profileNotice").textContent="Verify the new mobile number before saving.";return}
  const name=$("profileName").value.trim();
  if(name.split(/\s+/).filter(Boolean).length<2){$("profileNotice").textContent="Enter your first and last name.";return}
- const {error}=await db.from("customer_profiles").update({full_name:name,address:$("profileAddress").value.trim(),postal_code:$("profilePostal").value.trim(),extra_info:$("profileExtra").value.trim(),updated_at:new Date().toISOString()}).eq("auth_user_id",user.id);
+ const {error}=await db.from("customer_profiles").update({full_name:name,address:$("profileAddress").value.trim(),postal_code:$("profilePostal").value.trim(),extra_info:$("profileExtra").value.trim()}).eq("auth_user_id",user.id);
  if(error){$("profileNotice").textContent=error.message;return}
  await db.auth.updateUser({data:{full_name:name}});
  $("profileNotice").textContent="Profile saved.";
